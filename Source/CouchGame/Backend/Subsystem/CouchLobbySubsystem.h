@@ -58,7 +58,7 @@ private:
 	TSet<ECouchInputScheme> ClaimedKeyboardSchemes;
 	bool bJoiningOpen = false;
 	
-	void ClaimPlayerIndex(int32 CouchPlayerIndex, ECouchInputScheme Scheme, const FKey& Key, int32 DeviceId);
+	void ClaimPlayerIndex(int32 CouchPlayerIndex, ECouchInputScheme Scheme, const FKey& Key, int32 DeviceId, bool bCreateLocalPlayer);
 	int32 FindFreeCouchPlayerIndex() const;
 	bool TryClaimInputSource(ECouchInputScheme Scheme, const FKey& Key, int32 DeviceId, int32& OutCouchPlayerIndex);
 	
@@ -99,9 +99,12 @@ public:
 	UPROPERTY(BlueprintAssignable, Category = "Couch|Lobby")
 	FOnCouchPlayerJoined OnCouchPlayerJoined;
 	
+	UFUNCTION(BlueprintCallable, Category = "Couch|Lobby")
+	void ResetJoins();
+	
 	bool NotifyGamepadInput(const FKey& Key, FInputDeviceId Device);
 	APlayerController* GetPlayerControllerForGamepadDevice(int32 DeviceId) const;
-	UCouchPlayerAvatarData* GetAvatarForPlayerIndex(int32 PartyPlayerIndex) const;
+	UCouchPlayerAvatarData* GetAvatarForPlayerIndex(int32 CouchPlayerIndex) const;
 	
 #if WITH_EDITOR
 	bool EnsurePIEPlayers();
