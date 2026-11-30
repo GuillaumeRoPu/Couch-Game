@@ -192,6 +192,7 @@ void UCouchLobbySubsystem::ClaimPlayerIndex(int32 CouchPlayerIndex, ECouchInputS
 	const TArray<TSoftObjectPtr<UCouchPlayerAvatarData>>& ConfiguredAvatars = GetDefault<UCouchDevSettings>()->Avatars;
 	if (ConfiguredAvatars.IsValidIndex(CouchPlayerIndex))
 	{
+		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Purple, TEXT("Avatar of the player"));
 		PlayerInfo.Avatar = ConfiguredAvatars[CouchPlayerIndex].LoadSynchronous();
 	}
 	JoinedPlayers.Add(CouchPlayerIndex, PlayerInfo);

@@ -71,7 +71,7 @@ bool UCouchGameViewportClient::RouteKeyboardInput(const FInputKeyEventArgs& Even
 
 		if (APlayerController* PlayerController = LobbySubsystem->GetPlayerControllerForScheme(Scheme))
 		{
-			if (GameFlowSubsystem->GetCurrentState() == ECouchGameFlowState::Gameplay)
+			if (GameFlowSubsystem->GetCurrentState() == ECouchGameFlowState::Gameplay || GameFlowSubsystem->GetCurrentState() == ECouchGameFlowState::Lobby)
 			{
 				return RouteInputToController(PlayerController, EventArgs);
 			}
@@ -121,7 +121,10 @@ bool UCouchGameViewportClient::RouteGamepadInput(const FInputKeyEventArgs& Event
 	{
 		if (APlayerController* PlayerController = LobbySubsystem->GetPlayerControllerForGamepadDevice(EventArgs.InputDevice.GetId()))
 		{
-			return RouteInputToController(PlayerController, EventArgs);
+			if (GameFlowSubsystem->GetCurrentState() == ECouchGameFlowState::Gameplay || GameFlowSubsystem->GetCurrentState() == ECouchGameFlowState::Lobby)
+			{
+				return RouteInputToController(PlayerController, EventArgs);
+			}
 		}
 
 		if (bNotifyUnclaimedDevice)

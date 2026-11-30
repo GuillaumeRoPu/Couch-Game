@@ -113,7 +113,7 @@ void AProtoGameMode::FinishRestartPlayer(AController* NewPlayer, const FRotator&
 			//}
 			
 			
-			//Here we set every single things we need to apply on the player from dev settings Avatar Data
+			//Here we set every single thing we need to apply on the player from dev settings Avatar Data
 			CouchPlayerIndex = ProtoPlayerState->GetCouchPlayerIndex();
 			if (UCouchPlayerAvatarData* Avatar = LobbySubsystem->GetAvatarForPlayerIndex(CouchPlayerIndex))
 			{
