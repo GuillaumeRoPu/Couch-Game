@@ -6,7 +6,6 @@
 #include "ProtoGameHUD.h"
 #include "Backend/Subsystem/CouchLobbySubsystem.h"
 #include "Components/DecalComponent.h"
-#include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetMaterialLibrary.h"
 #include "Players/ProtoPlayerState.h"
 #include "Players/ProtoPlayerController.h"
@@ -42,9 +41,16 @@ void AProtoGameMode::InitGame(const FString& MapName, const FString& Options, FS
 #endif
 }
 
+void AProtoGameMode::HUDSpawned()
+{
+	bHUDAlreadySpawned = true;
+}
+
 void AProtoGameMode::BeginPlay()
 {
 	Super::BeginPlay();
+	
+	GetGameInstance()->GetSubsystem<UCouchGameFlowSubsystem>()->OnGameModeBeginPlay(this);
 	
 	if (UGameInstance* GameInstance = GetGameInstance())
 	{
@@ -56,7 +62,6 @@ void AProtoGameMode::BeginPlay()
 				// -1 lets the engine assign the next available controller id. Controller id and
 				// Couch player index are independent, the lobby ties a local player to a Couch
 				// slot, not this id, so it doesn't matter which id lands where.
-				UGameplayStatics::CreatePlayer(GetWorld(), -1, true);
 			}
 		}
 	}
@@ -68,7 +73,7 @@ void AProtoGameMode::BeginPlay()
 void AProtoGameMode::FinishRestartPlayer(AController* NewPlayer, const FRotator& StartRotation)
 {
 	Super::FinishRestartPlayer(NewPlayer, StartRotation);
-
+	
 	if (APlayerController* PlayerController = Cast<APlayerController>(NewPlayer))
 	{
 		if (AProtoCharacter* Character = Cast<AProtoCharacter>(PlayerController->GetPawn()))
@@ -89,6 +94,8 @@ void AProtoGameMode::FinishRestartPlayer(AController* NewPlayer, const FRotator&
 			{
 				return;
 			}
+			
+			
 
 			int32 CouchPlayerIndex = INDEX_NONE;
 			if (LobbySubsystem->ClaimNextUnassignedLocalPlayer(PlayerController->GetLocalPlayer(), CouchPlayerIndex))
@@ -121,8 +128,33 @@ void AProtoGameMode::FinishRestartPlayer(AController* NewPlayer, const FRotator&
 				}
 				if (UMagnetComponent* MagnetComponent = Character->GetComponentByClass<UMagnetComponent>())
 				{
-					MagnetComponent->PowerType = Avatar->MagnetPowerType;
+					MagnetComponent->PowerType = Avatar->PowerType;
 					MagnetComponent->CollisionType = Avatar->CollisionType;
+					MagnetComponent->ForceDirection = Avatar->ForceDirection;
+					
+					switch (Avatar->CollisionType)
+					{
+						case E_MagnetCollisionType::CONE_TRACE:
+							MagnetComponent->Height = Avatar->Height;
+							MagnetComponent->DistanceFront = Avatar->DistanceFront;
+							MagnetComponent->DistanceFrontSides = Avatar->DistanceFrontSides;
+							MagnetComponent->DistanceBackSides = Avatar->DistanceBackSides;
+						
+						case E_MagnetCollisionType::SPHERE_TRACE:
+							MagnetComponent->Radius = Avatar->Radius;
+					
+						case E_MagnetCollisionType::COLLISION:
+							MagnetComponent->TargetClasses = Avatar->TargetClasses;
+					}
+					
+					MagnetComponent->Power = Avatar->Power;
+					MagnetComponent->isForceConstant = Avatar->isForceConstant;
+					
+					MagnetComponent->Burst = Avatar->Burst;
+					if (Avatar->Burst)
+					{
+						MagnetComponent->Timer = Avatar->Timer;
+					}
 				}
 				if (UDecalComponent* DecalComponent = Character->GetComponentByClass<UDecalComponent>())
 				{
