@@ -189,11 +189,11 @@ void UCouchLobbySubsystem::ClaimPlayerIndex(int32 CouchPlayerIndex, ECouchInputS
 	PlayerInfo.SchemeMapping = SchemeMapping;
 	PlayerInfo.TriggerKey = Key;
 	PlayerInfo.DeviceId = DeviceId;
-	const TArray<TObjectPtr<UCouchPlayerAvatarData>>& ConfiguredAvatars = GetDefault<UCouchDevSettings>()->Avatars;
+	const TArray<TSoftObjectPtr<UCouchPlayerAvatarData>>& ConfiguredAvatars = GetDefault<UCouchDevSettings>()->Avatars;
 	if (ConfiguredAvatars.IsValidIndex(CouchPlayerIndex))
 	{
 		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Purple, TEXT("Avatar of the player"));
-		PlayerInfo.Avatar = ConfiguredAvatars[CouchPlayerIndex];
+		PlayerInfo.Avatar = ConfiguredAvatars[CouchPlayerIndex].LoadSynchronous();
 	}
 	JoinedPlayers.Add(CouchPlayerIndex, PlayerInfo);
 	
