@@ -113,7 +113,7 @@ void AProtoGameMode::FinishRestartPlayer(AController* NewPlayer, const FRotator&
 			//}
 			
 			
-			//Here we set every single things we need to apply on the player from dev settings Avatar Data
+			//Here we set every single thing we need to apply on the player from dev settings Avatar Data
 			CouchPlayerIndex = ProtoPlayerState->GetCouchPlayerIndex();
 			if (UCouchPlayerAvatarData* Avatar = LobbySubsystem->GetAvatarForPlayerIndex(CouchPlayerIndex))
 			{
@@ -158,6 +158,7 @@ void AProtoGameMode::FinishRestartPlayer(AController* NewPlayer, const FRotator&
 				}
 				if (UDecalComponent* DecalComponent = Character->GetComponentByClass<UDecalComponent>())
 				{
+					
 					UMaterialInstanceDynamic* MI = UKismetMaterialLibrary::CreateDynamicMaterialInstance(GetWorld(), DecalComponent->GetDecalMaterial());
 					MI->SetVectorParameterValue(TEXT("Color"), Avatar->DropShadowColor);
 					DecalComponent->SetDecalMaterial(MI);
