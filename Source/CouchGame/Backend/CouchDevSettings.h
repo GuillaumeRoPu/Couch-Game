@@ -52,8 +52,8 @@ public:
 	TArray<FCouchInputSchemeMapping> InputSchemeMappings;
 	
 	//Avatars for the players. Each avatar is ordered the same way players are
-	UPROPERTY(EditAnywhere, Config, Category = "Avatars", meta = (TitleProperty = "AvatarId"))
-	TArray<TSoftObjectPtr<UCouchPlayerAvatarData>> Avatars;
+	UPROPERTY(EditAnywhere, Category = "Avatars", meta = (TitleProperty = "AvatarId"))
+	TArray<TObjectPtr<UCouchPlayerAvatarData>> Avatars;
 	
 	//Main Map
 	UPROPERTY(EditAnywhere, Config, Category = "Game Flow")

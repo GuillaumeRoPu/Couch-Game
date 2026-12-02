@@ -158,11 +158,12 @@ void AProtoGameMode::FinishRestartPlayer(AController* NewPlayer, const FRotator&
 				}
 				if (UDecalComponent* DecalComponent = Character->GetComponentByClass<UDecalComponent>())
 				{
-					
-					UMaterialInstanceDynamic* MI = UKismetMaterialLibrary::CreateDynamicMaterialInstance(GetWorld(), DecalComponent->GetDecalMaterial());
-					MI->SetVectorParameterValue(TEXT("Color"), Avatar->DropShadowColor);
-					DecalComponent->SetDecalMaterial(MI);
-					GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Red, TEXT("HELP"));
+					if (UMaterialInstanceDynamic* MI = UKismetMaterialLibrary::CreateDynamicMaterialInstance(GetWorld(), Avatar->LoadDropShadowMaterial()))
+					{
+						MI->SetVectorParameterValue(TEXT("Color"), Avatar->DropShadowColor);
+						DecalComponent->SetDecalMaterial(MI);
+						GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Red, TEXT("HELP"));
+					}
 				}
 			}
 		}
