@@ -158,6 +158,7 @@ void AProtoGameMode::FinishRestartPlayer(AController* NewPlayer, const FRotator&
 				}
 				if (UDecalComponent* DecalComponent = Character->GetComponentByClass<UDecalComponent>())
 				{
+					
 					UMaterialInstanceDynamic* MI = UKismetMaterialLibrary::CreateDynamicMaterialInstance(GetWorld(), DecalComponent->GetDecalMaterial());
 					MI->SetVectorParameterValue(TEXT("Color"), Avatar->DropShadowColor);
 					DecalComponent->SetDecalMaterial(MI);
