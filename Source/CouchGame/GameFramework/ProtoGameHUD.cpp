@@ -5,9 +5,15 @@
 
 #include "ProtoGameMode.h"
 
+void AProtoGameHUD::DisconnectAllPlayers()
+{
+	CouchLobbySubsystem->ResetJoins();
+}
+
 void AProtoGameHUD::BeginPlay()
 {
 	CouchGameFlowSubsystem = GetGameInstance()->GetSubsystem<UCouchGameFlowSubsystem>();
+	CouchLobbySubsystem = GetGameInstance()->GetSubsystem<UCouchLobbySubsystem>();
 	
 	
 	if (AProtoGameMode* GM = Cast<AProtoGameMode>(GetWorld()->GetAuthGameMode()))

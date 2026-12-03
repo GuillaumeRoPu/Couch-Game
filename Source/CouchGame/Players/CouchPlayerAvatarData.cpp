@@ -3,6 +3,8 @@
 
 #include "CouchPlayerAvatarData.h"
 
+#include "Kismet/GameplayStatics.h"
+
 UTexture2D* UCouchPlayerAvatarData::LoadIconTexture() const
 {
 	// UE: resolving a soft reference synchronously can block, so call this from UI setup/loading paths.
@@ -18,4 +20,9 @@ USkeletalMesh* UCouchPlayerAvatarData::LoadSkeletalMesh() const
 UAnimBlueprint* UCouchPlayerAvatarData::LoadAnimationBlueprint() const
 {
 	return AnimationBlueprintLibrary.LoadSynchronous();
+}
+
+UMaterialInterface* UCouchPlayerAvatarData::LoadDropShadowMaterial() const
+{
+	return DropShadowMaterial.LoadSynchronous();
 }
