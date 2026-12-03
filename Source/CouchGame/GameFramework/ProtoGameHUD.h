@@ -19,6 +19,9 @@ public:
 	UPROPERTY(BlueprintReadOnly)
 	bool bShowMinigame = true;
 	
+	UFUNCTION(BlueprintCallable)
+	void DisconnectAllPlayers();
+	
 protected:
 	virtual void BeginPlay() override;
 	
@@ -28,4 +31,7 @@ private:
 	
 	UPROPERTY(Transient)
 	TObjectPtr<UCouchGameFlowSubsystem> CouchGameFlowSubsystem;
+	
+	UPROPERTY(Transient)
+	TObjectPtr<UCouchLobbySubsystem> CouchLobbySubsystem;
 };

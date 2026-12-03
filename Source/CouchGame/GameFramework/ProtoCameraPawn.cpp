@@ -3,7 +3,6 @@
 
 #include "GameFramework/ProtoCameraPawn.h"
 
-#include "KismetTraceUtils.h"
 #include "Camera/CameraComponent.h"
 #include "Engine/Engine.h"
 #include "ProtoGameMode.h"
@@ -35,7 +34,17 @@ void AProtoCameraPawn::BeginPlay()
 {
 	Super::BeginPlay();
 	
+	SavedSpringArmRotation = SpringArm->GetRelativeRotation();
+	SpringArm->bEnableCameraLag = false;
+	
 	GameMode = Cast<AProtoGameMode>(GetWorld()->GetAuthGameMode());
+	if (State == ECameraState::None)
+	{
+		OnGameFlowStateChanged(ECouchGameFlowState::None, ECouchGameFlowState::MainMenu);
+	}
+	
+	GameFlow = GetGameInstance()->GetSubsystem<UCouchGameFlowSubsystem>();
+	GameFlow->OnGameFlowStateChanged.AddDynamic(this, &AProtoCameraPawn::OnGameFlowStateChanged);
 }
 
 void AProtoCameraPawn::SetCameraRotation(const FRotator* Rotator) const
@@ -49,58 +58,81 @@ void AProtoCameraPawn::SetCameraRotation(const FRotator* Rotator) const
 void AProtoCameraPawn::Tick(float DeltaTime)
 {
 	Super::Tick(DeltaTime);
-	if (bAutoFrame)
+	switch (State)
 	{
-		UpdateFramingTargets(GameMode->ActivePlayerPawns);
-		// SetActorLocation(FMath::VInterpTo(GetActorLocation(), TargetLocation, DeltaTime, FramingInterpSpeed));*
-		SpringArm->TargetArmLength = FMath::FInterpTo(SpringArm->TargetArmLength, TargetArmLength, DeltaTime, FramingInterpSpeed);
-		
-		//Computing the new target of the camera based on how far away the characters are from each other
-		
-		TArray<FVector> OutTargetLocations;
-		FVector NewActorLoc = TargetLocation;
-		for (AProtoCharacter* Actor : GameMode->ActivePlayerPawns)
-        {
-        	// UE: IsValid also rejects UObject references that are pending destruction, not just null pointers.
-        	if (IsValid(Actor))
-        	{
-        		const FVector ActorLocation = Actor->GetActorLocation();
-        		OutTargetLocations.Add(ActorLocation);
-        	}
-        }
-		if (!OutTargetLocations.IsEmpty() && OutTargetLocations.Num() > 1)
+	case ECameraState::None:
+		break;
+	case ECameraState::MainMenu:
+		ContinueTransition();
+		break;
+	case ECameraState::Lobby:
+		ContinueTransition();
+		break;
+	case ECameraState::Gameplay:
+		if (bAutoFrame)
 		{
-			FVector NewCameraForward = FVector(Camera->GetForwardVector().X, Camera->GetForwardVector().Y, 0);
-			NewCameraForward.Normalize();
-			float Dist = 0;
-			FVector VerticalHighestLoc = OutTargetLocations[0];
-			float VerticalHighestDist = FVector::Dist(VerticalHighestLoc, Camera->GetComponentLocation());
-			FVector VerticalLowestLoc = OutTargetLocations[0];
-			float VerticalLowestDist = VerticalHighestDist;
-			for (int32 i = 0; i < OutTargetLocations.Num(); i++)
-			{
-				if (float const TempDist = FVector::Dist(OutTargetLocations[i], Camera->GetComponentLocation()) > VerticalHighestDist && VerticalHighestLoc != OutTargetLocations[i])
-				{
-					VerticalHighestLoc = OutTargetLocations[i];
-					VerticalHighestDist = TempDist;
-				}
-				else if (float const TempDist2 = FVector::Dist(OutTargetLocations[i], Camera->GetComponentLocation()) < VerticalLowestDist && VerticalLowestLoc != OutTargetLocations[i])
-				{
-					VerticalLowestLoc = OutTargetLocations[i];
-					VerticalLowestDist = TempDist2;
-				}
-			}
-			Dist = FVector::DotProduct(VerticalHighestLoc - VerticalLowestLoc, NewCameraForward);
-			// FHitResult Tung;
-			// DrawDebugLineTraceSingle(this->GetWorld(), VerticalLowestLoc, VerticalHighestLoc, EDrawDebugTrace::ForOneFrame, false, Tung, FLinearColor::Red, FLinearColor::Green, 0.0f);
-			float ArmLengthCoef = FMath::Lerp(0.f, 1.f, FMath::Clamp(static_cast<float>((SpringArm->TargetArmLength - MinArmLength) / (MaxArmLength - MinArmLength)), 0.f, 1.f));
-			NewActorLoc = NewActorLoc + FVector(((0.1f * Dist) * -NewCameraForward).X, ((0.1f * Dist) * -NewCameraForward).Y, 0) * ArmLengthCoef;
-			// UE_LOG(LogTemp, Log, TEXT("The float value is: %f"), TargetArmLength);
-		}
+			UpdateFramingTargets(GameMode->ActivePlayerPawns);
+			// SetActorLocation(FMath::VInterpTo(GetActorLocation(), TargetLocation, DeltaTime, FramingInterpSpeed));*
+			SpringArm->TargetArmLength = FMath::FInterpTo(SpringArm->TargetArmLength, TargetArmLength, DeltaTime, FramingInterpSpeed);
 		
-		SetActorLocation(FMath::VInterpTo(GetActorLocation(), NewActorLoc, DeltaTime, FramingInterpSpeed));
+			//Computing the new target of the camera based on how far away the characters are from each other
+		
+			ReAdjustCamera(DeltaTime);
+		}
+		break;
+	case ECameraState::FinalScreen:
+		ContinueTransition();
+		break;
+	default:
+		break;
 	}
 }
+
+void AProtoCameraPawn::ReAdjustCamera(float DeltaTime)
+{
+	TArray<FVector> OutTargetLocations;
+	FVector NewActorLoc = TargetLocation;
+	for (AProtoCharacter* Actor : GameMode->ActivePlayerPawns)
+    {
+    	// UE: IsValid also rejects UObject references that are pending destruction, not just null pointers.
+    	if (IsValid(Actor))
+    	{
+    		const FVector ActorLocation = Actor->GetActorLocation();
+    		OutTargetLocations.Add(ActorLocation);
+    	}
+    }
+	if (!OutTargetLocations.IsEmpty() && OutTargetLocations.Num() > 1)
+	{
+		FVector NewCameraForward = FVector(Camera->GetForwardVector().X, Camera->GetForwardVector().Y, 0);
+		NewCameraForward.Normalize();
+		float Dist = 0;
+		FVector VerticalHighestLoc = OutTargetLocations[0];
+		float VerticalHighestDist = FVector::Dist(VerticalHighestLoc, Camera->GetComponentLocation());
+		FVector VerticalLowestLoc = OutTargetLocations[0];
+		float VerticalLowestDist = VerticalHighestDist;
+		for (int32 i = 0; i < OutTargetLocations.Num(); i++)
+		{
+			if (float const TempDist = FVector::Dist(OutTargetLocations[i], Camera->GetComponentLocation()) > VerticalHighestDist && VerticalHighestLoc != OutTargetLocations[i])
+			{
+				VerticalHighestLoc = OutTargetLocations[i];
+				VerticalHighestDist = TempDist;
+			}
+			else if (float const TempDist2 = FVector::Dist(OutTargetLocations[i], Camera->GetComponentLocation()) < VerticalLowestDist && VerticalLowestLoc != OutTargetLocations[i])
+			{
+				VerticalLowestLoc = OutTargetLocations[i];
+				VerticalLowestDist = TempDist2;
+			}
+		}
+		Dist = FVector::DotProduct(VerticalHighestLoc - VerticalLowestLoc, NewCameraForward);
+		// FHitResult Tung;
+		// DrawDebugLineTraceSingle(this->GetWorld(), VerticalLowestLoc, VerticalHighestLoc, EDrawDebugTrace::ForOneFrame, false, Tung, FLinearColor::Red, FLinearColor::Green, 0.0f);
+		float ArmLengthCoef = FMath::Lerp(0.f, 1.f, FMath::Clamp(static_cast<float>((SpringArm->TargetArmLength - MinArmLength) / (MaxArmLength - MinArmLength)), 0.f, 1.f));
+		NewActorLoc = NewActorLoc + FVector(((0.1f * Dist) * -NewCameraForward).X, ((0.1f * Dist) * -NewCameraForward).Y, 0) * ArmLengthCoef;
+		// UE_LOG(LogTemp, Log, TEXT("The float value is: %f"), TargetArmLength);
+	}
+	SetActorLocation(FMath::VInterpTo(GetActorLocation(), NewActorLoc, DeltaTime, FramingInterpSpeed));
+}
+
 
 bool AProtoCameraPawn::PrepareTargetLocations(const TArray<TObjectPtr<AProtoCharacter>>& InActors, TArray<FVector>& OutTargetLocations)
 {
@@ -176,7 +208,7 @@ void AProtoCameraPawn::UpdateFramingTargets(const TArray<TObjectPtr<AProtoCharac
 }
 
 void AProtoCameraPawn::CalculateProjectionLimits(const FVector& CameraForward,
-	float& OutHorizontalLimit, float& OutVerticalLimit) const
+                                                 float& OutHorizontalLimit, float& OutVerticalLimit) const
 {
 	// Derive the screen-space limits from the active viewport, camera projection, and world margin.
 	// Calculate these before recentering; the recentering only changes the camera's right/up axes.
@@ -307,5 +339,86 @@ void AProtoCameraPawn::UpdateArmLength(const FVector& ArmDirection, const FVecto
 	TargetArmLength = MaxArmLength < 0.0f
 		                  ? RequiredArmLength
 		                  : FMath::Min(RequiredArmLength, FMath::Max(MinArmLength, MaxArmLength + 400));
+}
+
+void AProtoCameraPawn::StartTransition(ACameraPositionActor* CameraActor)
+{
+	TransitionStart = GetWorld()->GetTimeSeconds();
+	BaseRotation = SpringArm->GetRelativeRotation();
+	BaseLocation = GetActorLocation();
+	CurrentCamPosActor = CameraActor;
+
+	ContinueTransition();
+}
+
+void AProtoCameraPawn::ContinueTransition()
+{
+	if (CurrentCamPosActor != nullptr)
+	{
+		FCameraPositionData* data = CurrentCamPosActor->GetCamData();
+		float Evaluation = 1.f;
+		float Clamp = 1.f;
+		if (data->TransitionTime >= UE_SMALL_NUMBER)
+		{
+			Clamp = FMath::Clamp((GetWorld()->GetTimeSeconds() - TransitionStart) / FMath::Max(  data->TransitionTime, UE_SMALL_NUMBER), 0.f, 1.f);
+		}
+		if (data->Curve)
+		{
+			Evaluation = data->Curve->GetFloatValue(Clamp);
+		}
+		switch (data->TransitionType)
+		{
+		case ECameraTransitionType::Instantaneous:
+			SpringArm->bEnableCameraLag = false;
+			SpringArm->TargetArmLength = 0;
+			SpringArm->SetRelativeRotation(data->Rotation);
+			SetActorLocation(data->Location);
+			break;
+		case ECameraTransitionType::LinearInterpolation:
+			SpringArm->bEnableCameraLag = false;
+			SpringArm->TargetArmLength = 0;
+			SpringArm->SetRelativeRotation(FMath::Lerp(BaseRotation, data->Rotation, Clamp));
+			SetActorLocation(FMath::Lerp(BaseLocation, data->Location, Clamp));
+			break;
+		case ECameraTransitionType::CurveInterpolation:
+			SpringArm->bEnableCameraLag = false;
+			SpringArm->TargetArmLength = 0;
+			SpringArm->SetRelativeRotation(FMath::Lerp(BaseRotation, data->Rotation, Evaluation));
+			SetActorLocation(FMath::Lerp(BaseLocation, data->Location, Evaluation));
+			break;
+		default:
+			break;
+		}
+	}
+}
+
+void AProtoCameraPawn::OnGameFlowStateChanged(ECouchGameFlowState OldState, ECouchGameFlowState NewState)
+{
+	switch (NewState)
+	{
+	case ECouchGameFlowState::MainMenu:
+		CurrentCamPosActor = MainMenuCameraActor;
+		State = ECameraState::MainMenu;
+		StartTransition(CurrentCamPosActor);
+		break;
+	case ECouchGameFlowState::Lobby:
+		CurrentCamPosActor = LobbyCameraActor;
+		State = ECameraState::Lobby;
+		StartTransition(CurrentCamPosActor);
+		break;
+	case ECouchGameFlowState::Gameplay:
+		CurrentCamPosActor = nullptr;
+		State = ECameraState::Gameplay;
+		SpringArm->SetRelativeRotation(SavedSpringArmRotation);
+		SpringArm->bEnableCameraLag = true;
+		break;
+	case ECouchGameFlowState::FinalScreen:
+		CurrentCamPosActor = FinalScreenCameraActor;
+		State = ECameraState::FinalScreen;
+		StartTransition(CurrentCamPosActor);
+		break;
+	default:
+		break;
+	}
 }
 

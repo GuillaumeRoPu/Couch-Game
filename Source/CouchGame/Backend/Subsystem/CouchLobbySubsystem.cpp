@@ -192,10 +192,11 @@ void UCouchLobbySubsystem::ClaimPlayerIndex(int32 CouchPlayerIndex, ECouchInputS
 	const TArray<TSoftObjectPtr<UCouchPlayerAvatarData>>& ConfiguredAvatars = GetDefault<UCouchDevSettings>()->Avatars;
 	if (ConfiguredAvatars.IsValidIndex(CouchPlayerIndex))
 	{
+		GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Purple, TEXT("Avatar of the player"));
 		PlayerInfo.Avatar = ConfiguredAvatars[CouchPlayerIndex].LoadSynchronous();
 	}
 	JoinedPlayers.Add(CouchPlayerIndex, PlayerInfo);
-
+	
 	UE_LOG(LogCouchLobby, Log, TEXT("Player joined - CouchPlayerIndex=%d, Scheme=%d, Key=%s, DeviceId=%d, Avatar=%s"), CouchPlayerIndex, static_cast<int32>(Scheme), *Key.ToString(), DeviceId, PlayerInfo.Avatar ? *PlayerInfo.Avatar->GetName() : TEXT("None"));
 	if (bCreateLocalPlayer)
 	{
@@ -206,7 +207,6 @@ void UCouchLobbySubsystem::ClaimPlayerIndex(int32 CouchPlayerIndex, ECouchInputS
 		else
 		{
 			APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), CouchPlayerIndex);
-			GEngine->AddOnScreenDebugMessage(-1, 5, FColor::Purple, TEXT("Went here"));
 			UGameplayStatics::GetGameMode(GetWorld())->RestartPlayer(PC);
 		}
 	}
@@ -245,6 +245,14 @@ APlayerController* UCouchLobbySubsystem::GetPlayerControllerForGamepadDevice(int
 
 void UCouchLobbySubsystem::ResetJoins()
 {
+	//for (TPair<int32, FCouchPlayerInfo> PlayerInfo : JoinedPlayers)
+	//{
+	//	int32 PlayerIndex = PlayerInfo.Value.CouchPlayerIndex;
+	//	APlayerController* PC = UGameplayStatics::GetPlayerControllerFromID(GetWorld(), PlayerIndex);
+	//	APawn* Pawn = PC->GetPawn();
+	//	PC->UnPossess();
+	//	Pawn->Destroy();
+	//}
 	JoinedPlayers.Reset();
 	PlayerIndexLocalPlayers.Reset();
 	GamepadDeviceToPlayerIndex.Reset();
