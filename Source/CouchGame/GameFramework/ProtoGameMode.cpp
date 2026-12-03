@@ -121,6 +121,7 @@ void AProtoGameMode::FinishRestartPlayer(AController* NewPlayer, const FRotator&
 				{
 					Character->GetMesh()->SetSkeletalMesh(AvatarMesh);
 					Character->GetMesh()->SetCustomDepthStencilValue(100 + CouchPlayerIndex);
+					GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Cyan, TEXT("Found Chara"));
 					if (UAnimBlueprint* ABP = Avatar->LoadAnimationBlueprint())
 					{
 						Character->GetMesh()->SetAnimInstanceClass(ABP->GeneratedClass);
