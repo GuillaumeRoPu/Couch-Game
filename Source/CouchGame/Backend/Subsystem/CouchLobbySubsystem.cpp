@@ -245,14 +245,6 @@ APlayerController* UCouchLobbySubsystem::GetPlayerControllerForGamepadDevice(int
 
 void UCouchLobbySubsystem::ResetJoins()
 {
-	//for (TPair<int32, FCouchPlayerInfo> PlayerInfo : JoinedPlayers)
-	//{
-	//	int32 PlayerIndex = PlayerInfo.Value.CouchPlayerIndex;
-	//	APlayerController* PC = UGameplayStatics::GetPlayerControllerFromID(GetWorld(), PlayerIndex);
-	//	APawn* Pawn = PC->GetPawn();
-	//	PC->UnPossess();
-	//	Pawn->Destroy();
-	//}
 	JoinedPlayers.Reset();
 	PlayerIndexLocalPlayers.Reset();
 	GamepadDeviceToPlayerIndex.Reset();
