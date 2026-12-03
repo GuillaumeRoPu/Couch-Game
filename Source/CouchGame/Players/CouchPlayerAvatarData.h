@@ -32,6 +32,9 @@ public:
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Presentation", meta = (AssetBundles = "Game", ToolTip = "Animation Blueprint to make the skeletal mesh move"))
 	TSoftObjectPtr<UAnimBlueprint> AnimationBlueprintLibrary;
 	
+	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Presentation", meta = (ToolTip = "Material for the drop shadow of the avatar"))
+	TSoftObjectPtr<UMaterialInterface> DropShadowMaterial;
+	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Presentation", meta = (ToolTip = "Color for the drop shadow of the avatar"))
 	FLinearColor DropShadowColor;
 	
@@ -90,4 +93,8 @@ public:
 	// Loads the soft reference of the Animation BP for this player
 	UFUNCTION(BlueprintCallable, Category = "Avatar|Presentation")
 	UAnimBlueprint* LoadAnimationBlueprint() const;
+	
+	// Loads the soft reference of the Drop Shadow Material for this player
+	UFUNCTION(BlueprintCallable, Category = "Avatar|Presentation")
+	UMaterialInterface* LoadDropShadowMaterial() const;
 };
