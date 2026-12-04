@@ -3,6 +3,8 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "CameraPositionActor.h"
+#include "Backend/Subsystem/CouchGameFlowSubsystem.h"
 #include "GameFramework/Pawn.h"
 #include "ProtoCameraPawn.generated.h"
 
@@ -10,6 +12,16 @@ class AProtoCharacter;
 class UCameraComponent;
 class USpringArmComponent;
 class AProtoGameMode;
+
+UENUM()
+enum class ECameraState : uint8
+{
+	None,
+	MainMenu,
+	Lobby,
+	Gameplay,
+	FinalScreen,
+}; 
 
 UCLASS()
 class COUCHGAME_API AProtoCameraPawn : public APawn
@@ -49,6 +61,17 @@ public:
 			ToolTip = "Speed at which automatic framing moves toward its target."))
 	float FramingInterpSpeed = 5.0f;
 	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Couch|Camera", meta = (ToolTip = "Camera data for the Main menu"))
+	ACameraPositionActor* MainMenuCameraActor;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Couch|Camera", meta = (ToolTip = "Camera data for the Lobby"))
+	ACameraPositionActor* LobbyCameraActor;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Couch|Camera", meta = (ToolTip = "Camera data for the FinalScreen"))
+	ACameraPositionActor* FinalScreenCameraActor;
+	
+	ECameraState State = ECameraState::None;
+	
 	virtual void Tick(float DeltaTime) override;
 	
 	virtual void BeginPlay() override;
@@ -56,8 +79,12 @@ public:
 	void SetCameraRotation(const FRotator* rotator) const;
 	
 	void UpdateFramingTargets(const TArray<TObjectPtr<AProtoCharacter>>& InActors);
+	
+	void StartTransition(ACameraPositionActor* CameraActor);
 
 private:
+	void ReAdjustCamera(float DeltaTime);
+	
 	// Filters null or pending-destruction actors, then calculates the average framing center from the rest.
 	bool PrepareTargetLocations(const TArray<TObjectPtr<AProtoCharacter>>& InActors,
 	                            TArray<FVector>& OutTargetLocations);
@@ -95,5 +122,21 @@ private:
 	float TargetArmLength = 1400.0f;
 
 	UPROPERTY(Transient)
-	class AProtoGameMode* GameMode;
+	AProtoGameMode* GameMode;
+	
+	UPROPERTY(Transient)
+	UCouchGameFlowSubsystem* GameFlow;
+	
+	UFUNCTION()
+	void OnGameFlowStateChanged(ECouchGameFlowState OldState, ECouchGameFlowState NewState);
+	
+	UPROPERTY()
+	TObjectPtr<ACameraPositionActor> CurrentCamPosActor;
+	
+	void ContinueTransition();
+	
+	float TransitionStart;
+	FVector BaseLocation;
+	FRotator BaseRotation;
+	FRotator SavedSpringArmRotation;
 };
