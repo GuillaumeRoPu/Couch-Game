@@ -70,7 +70,10 @@ public:
 	TArray<TSubclassOf<AActor>> TargetClasses;
 	
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Power", meta=(ClampMin = 0))
-	float Power = 20.0f;
+    float PowerOnChara = 20.0f;
+    	
+    UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Power", meta=(ClampMin = 0))
+    float PowerOnObj = 20.0f;
 	
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Power")
 	bool isForceConstant = false;
