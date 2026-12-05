@@ -4310,6 +4310,18 @@
 		{
 			"Path": "$(ProjectDir)/Binaries/Win64/UnrealEditor.modules",
 			"Type": "RequiredResource"
+		},
+		{
+			"Path": "$(ProjectDir)/Plugins/RespawnReloadActors/Binaries/Win64/UnrealEditor-RespawnReloadActors.dll",
+			"Type": "DynamicLibrary"
+		},
+		{
+			"Path": "$(ProjectDir)/Plugins/RespawnReloadActors/Binaries/Win64/UnrealEditor-RespawnReloadActors.pdb",
+			"Type": "SymbolFile"
+		},
+		{
+			"Path": "$(ProjectDir)/Plugins/RespawnReloadActors/Binaries/Win64/UnrealEditor.modules",
+			"Type": "RequiredResource"
 		}
 	],
 	"RuntimeDependencies": [
@@ -28844,6 +28856,10 @@
 		{
 			"Path": "$(ProjectDir)/CouchGame.uproject",
 			"Type": "UFS"
+		},
+		{
+			"Path": "$(ProjectDir)/Plugins/RespawnReloadActors/RespawnReloadActors.uplugin",
+			"Type": "UFS"
 		}
 	],
 	"BuildPlugins": [
@@ -29017,6 +29033,7 @@
 		"RenderDocPlugin",
 		"RenderGraphInsights",
 		"ResonanceAudio",
+		"RespawnReloadActors",
 		"RiderSourceCodeAccess",
 		"RigLogic",
 		"RigVM",
