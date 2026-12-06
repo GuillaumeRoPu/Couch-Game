@@ -150,7 +150,8 @@ void AProtoGameMode::FinishRestartPlayer(AController* NewPlayer, const FRotator&
 					
 					MagnetComponent->PowerOnChara = Avatar->PowerOnChara;
 					MagnetComponent->PowerOnObj = Avatar->PowerOnObj;
-					MagnetComponent->isForceConstant = Avatar->isForceConstant;
+					MagnetComponent->isForceConstOnObj = Avatar->isForceConstOnObj;
+					MagnetComponent->isForceConstOnChara = Avatar->isForceConstOnChara;
 					
 					MagnetComponent->Burst = Avatar->Burst;
 					if (Avatar->Burst)
