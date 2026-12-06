@@ -28,6 +28,8 @@ void ULifeComponent::BeginPlay()
 {
 	Super::BeginPlay();
 	CurrentLifePoints = GetNormalizedMaxLifePoints();
+	ACharacter* Character = Cast<ACharacter>(GetOwner());
+	APlayerController* Controller = Cast<APlayerController>(Character->GetController());
 }
 
 void ULifeComponent::EndPlay(const EEndPlayReason::Type EndPlayReason)
@@ -55,7 +57,6 @@ float ULifeComponent::GetNormalizedMaxLifePoints() const
 {
 	return FMath::Max(MinimumLifePoints, MaxLifePoints);
 }
-
 
 // Applies the character death presentation before notifying Blueprint and other listeners.
 void ULifeComponent::ApplyDeath(AController* Instigator, AActor* DamageCauser, const float RagdollPushForce, const FCouchDamageContext& Context)

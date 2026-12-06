@@ -23,9 +23,10 @@ public class CouchGame : ModuleRules
 			"UMG",
 			"Slate",
 			"SlateCore",
+			"RespawnReloadActors"
 		});
 
-		PrivateDependencyModuleNames.AddRange(new string[] {  });
+		PrivateDependencyModuleNames.AddRange(new string[] { "RespawnReloadActors" });
 
 		// Uncomment if you are using Slate UI
 		// PrivateDependencyModuleNames.AddRange(new string[] { "Slate", "SlateCore" });
