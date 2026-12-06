@@ -3,6 +3,8 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "CheckpointManagerSubsystem.h"
+#include "Backend/Subsystem/CouchLobbySubsystem.h"
 #include "GameFramework/GameModeBase.h"
 #include "Players/LifeComponent.h"
 #include "ProtoGameMode.generated.h"
@@ -67,7 +69,17 @@ protected:
 	virtual void FinishRestartPlayer(AController* NewPlayer, const FRotator& StartRotation) override;
 	
 	//Dead pawn gets disconnected with player controller
-	void CreateNewPlayer(AController* PlayerController);
+	void RespawnPlayers();
 	
 	bool bHUDAlreadySpawned = false;
+	
+private:
+	UPROPERTY(Transient)
+	UCheckpointManagerSubsystem* CheckpointManagerSubsystem;
+	
+	UPROPERTY(Transient)
+	UCouchLobbySubsystem* LobbySubsystem;
+	
+	UPROPERTY()
+	TArray<FTimerHandle> DeathTimerHandles;
 };
