@@ -135,16 +135,16 @@ void AProtoGameMode::FinishRestartPlayer(AController* NewPlayer, const FRotator&
 					
 					switch (Avatar->CollisionType)
 					{
-						case E_MagnetCollisionType::CONE_TRACE:
+						case E_MagnetCollisionType::TRAPEZOID_COLLISION:
 							MagnetComponent->Height = Avatar->Height;
 							MagnetComponent->DistanceFront = Avatar->DistanceFront;
 							MagnetComponent->DistanceFrontSides = Avatar->DistanceFrontSides;
 							MagnetComponent->DistanceBackSides = Avatar->DistanceBackSides;
 						
-						case E_MagnetCollisionType::SPHERE_TRACE:
+						case E_MagnetCollisionType::SPHERE_COLLISION:
 							MagnetComponent->Radius = Avatar->Radius;
 					
-						case E_MagnetCollisionType::COLLISION:
+						case E_MagnetCollisionType::BOX_COLLISION:
 							MagnetComponent->TargetClasses = Avatar->TargetClasses;
 					}
 					
