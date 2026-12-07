@@ -191,7 +191,10 @@ void AProtoGameMode::RespawnPlayers()
 	}
 	for (FTimerHandle Handle : DeathTimerHandles)
 	{
-		Handle.Invalidate();
+		if (GetWorldTimerManager().TimerExists(Handle))
+		{
+			GetWorldTimerManager().ClearTimer(Handle);
+		}
 	}
 	DeathTimerHandles.Empty();
 	CheckpointManagerSubsystem->AskToReloadLevel();
@@ -204,7 +207,7 @@ void AProtoGameMode::OnPlayerDied(ACharacter* Character, AController* DamageInst
 		CouchCharacter->LifeComponent->OnDied.RemoveDynamic(this, &AProtoGameMode::OnPlayerDied);
 		
 		ActivePlayerPawns.Remove(CouchCharacter);
-
+		
 		if (bRespawnOnDeath)
 		{
 			if (AController* PlayerController = CouchCharacter->GetController())
@@ -216,10 +219,10 @@ void AProtoGameMode::OnPlayerDied(ACharacter* Character, AController* DamageInst
 				else
 				{
 					FTimerHandle RespawnTimerHandle;
-					DeathTimerHandles.Add(RespawnTimerHandle);
 					FTimerDelegate RespawnDelegate;
 					RespawnDelegate.BindUObject(this,&AProtoGameMode::RespawnPlayers);
 					GetWorldTimerManager().SetTimer(RespawnTimerHandle, RespawnDelegate,RespawnDelay,false);
+					DeathTimerHandles.Add(RespawnTimerHandle);
 				}
 			}
 			if (IsValid(CouchCharacter))
