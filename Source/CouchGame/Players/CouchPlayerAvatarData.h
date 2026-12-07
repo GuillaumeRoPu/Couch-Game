@@ -76,7 +76,10 @@ public:
     float PowerOnObj = 20.0f;
 	
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Power")
-	bool isForceConstant = false;
+	bool isForceConstOnObj = false;
+	
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Power")
+	bool isForceConstOnChara = false;
 	
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Power")
 	bool Burst = false;
