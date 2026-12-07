@@ -30,7 +30,7 @@ void AProtoGameMode::InitGame(const FString& MapName, const FString& Options, FS
 	}
 	if (UGameInstance* GameInstance = GetGameInstance())
 	{
-		if (UCouchLobbySubsystem* LobbySubsystem = GameInstance->GetSubsystem<UCouchLobbySubsystem>())
+		if (LobbySubsystem)
 		{
 			if (LobbySubsystem->GetJoinedPlayerCount() == 0)
 			{
@@ -51,10 +51,12 @@ void AProtoGameMode::BeginPlay()
 	Super::BeginPlay();
 	
 	GetGameInstance()->GetSubsystem<UCouchGameFlowSubsystem>()->OnGameModeBeginPlay(this);
+	CheckpointManagerSubsystem = GetGameInstance()->GetSubsystem<UCheckpointManagerSubsystem>();
+	LobbySubsystem = GetGameInstance()->GetSubsystem<UCouchLobbySubsystem>();
 	
 	if (UGameInstance* GameInstance = GetGameInstance())
 	{
-		if (UCouchLobbySubsystem* LobbySubsystem = GameInstance->GetSubsystem<UCouchLobbySubsystem>())
+		if (LobbySubsystem)
 		{
 			const int32 ExtraPlayersToCreate = LobbySubsystem->GetJoinedPlayerCount() - 1;
 			for (int32 PlayerIndex = 0; PlayerIndex < ExtraPlayersToCreate; ++PlayerIndex)
@@ -87,9 +89,7 @@ void AProtoGameMode::FinishRestartPlayer(AController* NewPlayer, const FRotator&
 			{
 				return;
 			}
-
-			UGameInstance* GameInstance = GetGameInstance();
-			UCouchLobbySubsystem* LobbySubsystem = GameInstance ? GameInstance->GetSubsystem<UCouchLobbySubsystem>() : nullptr;
+			
 			if (!LobbySubsystem)
 			{
 				return;
@@ -150,7 +150,8 @@ void AProtoGameMode::FinishRestartPlayer(AController* NewPlayer, const FRotator&
 					
 					MagnetComponent->PowerOnChara = Avatar->PowerOnChara;
 					MagnetComponent->PowerOnObj = Avatar->PowerOnObj;
-					MagnetComponent->isForceConstant = Avatar->isForceConstant;
+					MagnetComponent->isForceConstOnObj = Avatar->isForceConstOnObj;
+					MagnetComponent->isForceConstOnChara = Avatar->isForceConstOnChara;
 					
 					MagnetComponent->Burst = Avatar->Burst;
 					if (Avatar->Burst)
@@ -172,19 +173,28 @@ void AProtoGameMode::FinishRestartPlayer(AController* NewPlayer, const FRotator&
 	}
 }
 
-void AProtoGameMode::CreateNewPlayer(AController* PlayerController)
+void AProtoGameMode::RespawnPlayers()
 {
-	if (!IsValid(PlayerController))
+	for (int i = 0; i < LobbySubsystem->GetJoinedPlayerCount(); i++)
 	{
-		return;
-	}
-
-	if (APawn* DeadPawn = PlayerController->GetPawn())
-	{
-		PlayerController->UnPossess();
-	}
+		APlayerController* PC = LobbySubsystem->GetPlayerControllerForPlayerIndex(i);
+		if (PC)
+		{
+			if (APawn* DeadPawn = PC->GetPawn())
+			{
+				PC->UnPossess();
+				DeadPawn->Destroy();
+			}
 	
-	RestartPlayer(PlayerController);
+			CheckpointManagerSubsystem->AskToRespawnPlayer(this, PC, i);
+		}
+	}
+	for (FTimerHandle Handle : DeathTimerHandles)
+	{
+		Handle.Invalidate();
+	}
+	DeathTimerHandles.Empty();
+	CheckpointManagerSubsystem->AskToReloadLevel();
 }
 
 void AProtoGameMode::OnPlayerDied(ACharacter* Character, AController* DamageInstigator, AActor* DamageCauser, FCouchDamageContext Context)
@@ -201,13 +211,14 @@ void AProtoGameMode::OnPlayerDied(ACharacter* Character, AController* DamageInst
 			{
 				if (RespawnDelay <= 0.0f)
 				{
-					CreateNewPlayer(PlayerController);
+					RespawnPlayers();
 				}
 				else
 				{
 					FTimerHandle RespawnTimerHandle;
+					DeathTimerHandles.Add(RespawnTimerHandle);
 					FTimerDelegate RespawnDelegate;
-					RespawnDelegate.BindUObject(this,&AProtoGameMode::CreateNewPlayer,PlayerController);
+					RespawnDelegate.BindUObject(this,&AProtoGameMode::RespawnPlayers);
 					GetWorldTimerManager().SetTimer(RespawnTimerHandle, RespawnDelegate,RespawnDelay,false);
 				}
 			}
