@@ -129,35 +129,9 @@ void AProtoGameMode::FinishRestartPlayer(AController* NewPlayer, const FRotator&
 				}
 				if (UMagnetComponent* MagnetComponent = Character->GetComponentByClass<UMagnetComponent>())
 				{
-					MagnetComponent->PowerType = Avatar->PowerType;
-					MagnetComponent->CollisionType = Avatar->CollisionType;
-					MagnetComponent->ForceDirection = Avatar->ForceDirection;
-					
-					switch (Avatar->CollisionType)
-					{
-						case E_MagnetCollisionType::TRAPEZOID_COLLISION:
-							MagnetComponent->Height = Avatar->Height;
-							MagnetComponent->DistanceFront = Avatar->DistanceFront;
-							MagnetComponent->DistanceFrontSides = Avatar->DistanceFrontSides;
-							MagnetComponent->DistanceBackSides = Avatar->DistanceBackSides;
-						
-						case E_MagnetCollisionType::SPHERE_COLLISION:
-							MagnetComponent->Radius = Avatar->Radius;
-					
-						case E_MagnetCollisionType::BOX_COLLISION:
-							MagnetComponent->TargetClasses = Avatar->TargetClasses;
-					}
-					
-					MagnetComponent->PowerOnChara = Avatar->PowerOnChara;
-					MagnetComponent->PowerOnObj = Avatar->PowerOnObj;
-					MagnetComponent->isForceConstOnObj = Avatar->isForceConstOnObj;
-					MagnetComponent->isForceConstOnChara = Avatar->isForceConstOnChara;
-					
-					MagnetComponent->Burst = Avatar->Burst;
-					if (Avatar->Burst)
-					{
-						MagnetComponent->Timer = Avatar->Timer;
-					}
+					MagnetComponent->CollisionSettings = Avatar->CollisionSettings;
+					MagnetComponent->PowerSettings = Avatar->PowerSettings;
+					MagnetComponent->CollisionShape = Avatar->CollisionShape;
 				}
 				if (UDecalComponent* DecalComponent = Character->GetComponentByClass<UDecalComponent>())
 				{
@@ -191,7 +165,10 @@ void AProtoGameMode::RespawnPlayers()
 	}
 	for (FTimerHandle Handle : DeathTimerHandles)
 	{
-		Handle.Invalidate();
+		if (GetWorldTimerManager().TimerExists(Handle))
+		{
+			GetWorldTimerManager().ClearTimer(Handle);
+		}
 	}
 	DeathTimerHandles.Empty();
 	CheckpointManagerSubsystem->AskToReloadLevel();
@@ -204,7 +181,7 @@ void AProtoGameMode::OnPlayerDied(ACharacter* Character, AController* DamageInst
 		CouchCharacter->LifeComponent->OnDied.RemoveDynamic(this, &AProtoGameMode::OnPlayerDied);
 		
 		ActivePlayerPawns.Remove(CouchCharacter);
-
+		
 		if (bRespawnOnDeath)
 		{
 			if (AController* PlayerController = CouchCharacter->GetController())
@@ -216,10 +193,10 @@ void AProtoGameMode::OnPlayerDied(ACharacter* Character, AController* DamageInst
 				else
 				{
 					FTimerHandle RespawnTimerHandle;
-					DeathTimerHandles.Add(RespawnTimerHandle);
 					FTimerDelegate RespawnDelegate;
 					RespawnDelegate.BindUObject(this,&AProtoGameMode::RespawnPlayers);
 					GetWorldTimerManager().SetTimer(RespawnTimerHandle, RespawnDelegate,RespawnDelay,false);
+					DeathTimerHandles.Add(RespawnTimerHandle);
 				}
 			}
 			if (IsValid(CouchCharacter))
