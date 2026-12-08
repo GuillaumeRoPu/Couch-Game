@@ -255,6 +255,7 @@ void UMagnetComponent::RebuildCollisionShape()
         Owner->AddInstanceComponent(NewShape);   // visible dans la hiérarchie
         NewShape->SetupAttachment(this);         // ou Owner->GetRootComponent()
         NewShape->RegisterComponent();
+    	NewShape->IgnoreActorWhenMoving(Owner, true);
         NewShape->SetHiddenInGame(CollisionSettings.isHiddenInGame);
         NewShape->SetGenerateOverlapEvents(true);
         NewShape->SetCollisionResponseToChannels(CollisionSettings.CollisionResponses);
