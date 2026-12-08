@@ -40,7 +40,7 @@ public:
 	
 	//Power of Attraction and Repulsion
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Collision")
-	E_MagnetCollisionType CollisionType = E_MagnetCollisionType::COLLISION;
+	E_MagnetCollisionType CollisionType = E_MagnetCollisionType::BOX_COLLISION;
 	
 	
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Collision", meta=(EditConditionHides, EditCondition="CollisionType == E_MagnetCollisionType::CONE_TRACE"))
@@ -66,7 +66,7 @@ public:
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Power")
 	E_ForceDirection ForceDirection = E_ForceDirection::DEFAULT_UNCONTROLLED;
 	
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Power", meta=(EditConditionHides, EditCondition="CollisionType == E_MagnetCollisionType::COLLISION"))
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Power", meta=(EditConditionHides, EditCondition="CollisionType == E_MagnetCollisionType::BOX_COLLISION"))
 	TArray<TSubclassOf<AActor>> TargetClasses;
 	
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Power", meta=(ClampMin = 0))
