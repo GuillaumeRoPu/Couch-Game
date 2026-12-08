@@ -2,6 +2,10 @@
 
 
 #include "Tests/MagnetComponent.h"
+
+#include "TrapezoidBoxComponent.h"
+#include "Components/BoxComponent.h"
+#include "Components/SphereComponent.h"
 #include "Engine/GameEngine.h"
 
 // Sets default values for this component's properties
@@ -10,7 +14,7 @@ UMagnetComponent::UMagnetComponent()
 	// Set this component to be initialized when the game starts, and to be ticked every frame.  You can turn these features
 	// off to improve performance if you don't need them.
 	PrimaryComponentTick.bCanEverTick = true;
-
+	
 	// ...
 }
 
@@ -37,7 +41,7 @@ FVector UMagnetComponent::SetForceDirection(FVector MovingObjLoc, FTransform cen
 	double angleForward = 0.0f;
 
 	
-	switch (ForceDirection)
+	switch (PowerSettings.ForceDirection)
 	{
 		case E_ForceDirection::DEFAULT_CONTROLLED:
 			angleHigh = FMath::RadiansToDegrees(FMath::Acos(FVector::DotProduct(centerUp, forceDir)));
@@ -178,7 +182,7 @@ FVector UMagnetComponent::SetForceDirection(FVector MovingObjLoc, FTransform cen
 			forceDir = centerUp;
 			break;
 	}
-	switch (PowerType)
+	switch (PowerSettings.PowerType)
 	{
 		case E_MagnetPowerType::ATTRACT:
 			forceDir = -(force * forceDir);
@@ -201,3 +205,131 @@ void UMagnetComponent::TickComponent(float DeltaTime, ELevelTick TickType, FActo
 	// ...
 }
 
+UClass* UMagnetComponent::GetWantedShapeClass() const
+{
+    switch (CollisionSettings.CollisionType)
+    {
+    case E_MagnetCollisionType::BOX_COLLISION:
+    	return UBoxComponent::StaticClass();
+    	
+    case E_MagnetCollisionType::TRAPEZOID_COLLISION:
+    	return UTrapezoidBoxComponent::StaticClass();
+    	
+    case E_MagnetCollisionType::SPHERE_COLLISION:
+    	return USphereComponent::StaticClass();
+    }
+    return nullptr;
+}
+
+void UMagnetComponent::DestroyShape()
+{
+    if (CollisionShape)
+    {
+        if (AActor* Owner = GetOwner())
+        {
+            Owner->RemoveInstanceComponent(CollisionShape);
+        }
+        CollisionShape->DestroyComponent();
+        CollisionShape = nullptr;
+    }
+}
+
+void UMagnetComponent::RebuildCollisionShape()
+{
+    AActor* Owner = GetOwner();
+    UClass* Wanted = GetWantedShapeClass();
+    if (!Owner || !Wanted) return;
+
+    // Le type a changé : on supprime l'ancienne shape
+    if (CollisionShape && CollisionShape->GetClass() != Wanted)
+    {
+        DestroyShape();
+    }
+
+    // Création seulement si elle n'existe pas déjà
+    if (!CollisionShape)
+    {
+        const FName Name = MakeUniqueObjectName(Owner, Wanted, TEXT("MagnetShape"));
+        UShapeComponent* NewShape = NewObject<UShapeComponent>(Owner, Wanted, Name, RF_Transactional);
+        NewShape->CreationMethod = EComponentCreationMethod::Instance;
+        Owner->AddInstanceComponent(NewShape);   // visible dans la hiérarchie
+        NewShape->SetupAttachment(this);         // ou Owner->GetRootComponent()
+        NewShape->RegisterComponent();
+    	NewShape->IgnoreActorWhenMoving(Owner, true);
+        NewShape->SetHiddenInGame(CollisionSettings.isHiddenInGame);
+        NewShape->SetGenerateOverlapEvents(true);
+        NewShape->SetCollisionResponseToChannels(CollisionSettings.CollisionResponses);
+        NewShape->SetCollisionObjectType(CollisionSettings.ObjectType);
+    	
+        CollisionShape = NewShape;
+    }
+
+    // AddUnique : les delegates dynamiques sont sérialisés, on évite les doublons
+    CollisionShape->OnComponentBeginOverlap.AddUniqueDynamic(this, &UMagnetComponent::OnShapeBeginOverlap);
+    CollisionShape->OnComponentEndOverlap.AddUniqueDynamic(this, &UMagnetComponent::OnShapeEndOverlap);
+
+    ApplyShapeParameters();
+}
+
+void UMagnetComponent::ApplyShapeParameters()
+{
+    const FMagnetShapeSettings& ShapeSettings = CollisionSettings;
+
+
+    if (USphereComponent* Sphere = Cast<USphereComponent>(CollisionShape))
+    {
+        Sphere->SetWorldLocation(this->GetComponentLocation());
+        Sphere->SetSphereRadius(ShapeSettings.Radius);
+    }
+    else if (UBoxComponent* Box = Cast<UBoxComponent>(CollisionShape))
+    {
+        Box->SetWorldLocation((this->GetForwardVector() * ShapeSettings.DistanceFront) + (this->GetUpVector() * ShapeSettings.Height) + this->GetComponentLocation());
+        // Extent = (X avant, Y côtés, Z hauteur)
+        Box->SetBoxExtent(FVector(ShapeSettings.DistanceFront, ShapeSettings.DistanceSides, ShapeSettings.Height));
+    }
+    else if (UTrapezoidBoxComponent* Trap = Cast<UTrapezoidBoxComponent>(CollisionShape))
+    {
+        Trap->SetWorldLocation((this->GetForwardVector() * ShapeSettings.DistanceFront) + (this->GetUpVector() * ShapeSettings.Height) + this->GetComponentLocation());
+        Trap->SetShapeSize(ShapeSettings.DistanceFront, ShapeSettings.Height,
+                           ShapeSettings.DistanceFrontSides, ShapeSettings.DistanceBackSides);
+    }
+}
+
+void UMagnetComponent::OnComponentDestroyed(bool bDestroyingHierarchy)
+{
+    DestroyShape();
+    Super::OnComponentDestroyed(bDestroyingHierarchy);
+}
+
+void UMagnetComponent::ApplyCollisionSettings(const FMagnetShapeSettings& NewCollisionSettings)
+{
+	CollisionSettings = NewCollisionSettings;
+	RebuildCollisionShape();
+}
+
+void UMagnetComponent::ApplyPowerSettings(const FMagnetPowerSettings& NewPowerSettings)
+{
+	PowerSettings = NewPowerSettings;
+}
+
+void UMagnetComponent::OnShapeBeginOverlap(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
+	UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
+{
+	UE_LOG(LogTemp, Warning, TEXT("Hello!"));
+	BeginOverlap.Broadcast(OverlappedComp, OtherActor, OtherComp, OtherBodyIndex, bFromSweep, SweepResult);
+}
+
+void UMagnetComponent::OnShapeEndOverlap(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
+	UPrimitiveComponent* OtherComp, int32 OtherBodyIndex)
+{
+	UE_LOG(LogTemp, Warning, TEXT("Goodbye!"));
+	EndOverlap.Broadcast(OverlappedComp, OtherActor, OtherComp, OtherBodyIndex);
+}
+
+#if WITH_EDITOR
+void UMagnetComponent::PostEditChangeProperty(FPropertyChangedEvent& E)
+{
+    Super::PostEditChangeProperty(E);
+    RebuildCollisionShape();   // l'enum ou une dimension a changé
+}
+#endif

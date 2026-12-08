@@ -15,9 +15,9 @@ enum class E_MagnetPowerType : uint8 {
 
 UENUM(BlueprintType)
 enum class E_MagnetCollisionType : uint8 {
-	COLLISION = 0 UMETA(DisplayName = "COLLISION"),
-	CONE_TRACE = 1 UMETA(DisplayName = "CONE_TRACE"),
-	SPHERE_TRACE = 2  UMETA(DisplayName = "SPHERE_TRACE"),
+	BOX_COLLISION = 0 UMETA(DisplayName = "BOX_COLLISION"),
+	TRAPEZOID_COLLISION = 1 UMETA(DisplayName = "TRAPEZOID_COLLISION"),
+	SPHERE_COLLISION = 2  UMETA(DisplayName = "SPHERE_COLLISION"),
 };
 
 UENUM(BlueprintType)
@@ -29,54 +29,61 @@ enum class E_ForceDirection : uint8 {
 	UPWARD = 4 UMETA(DisplayName = "UPWARD"),
 };
 
-UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent), Blueprintable )
-class COUCHGAME_API UMagnetComponent : public USceneComponent
+USTRUCT(BlueprintType)
+struct FMagnetShapeSettings
 {
 	GENERATED_BODY()
 
-public:	
-	// Sets default values for this component's properties
-	UMagnetComponent();
-	
-	// Called every frame
-	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	E_MagnetCollisionType CollisionType = E_MagnetCollisionType::BOX_COLLISION;
 
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+    TEnumAsByte<ECollisionChannel> ObjectType = ECC_WorldDynamic;
 	
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Collision")
-	E_MagnetCollisionType CollisionType = E_MagnetCollisionType::COLLISION;
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	FCollisionResponseContainer CollisionResponses;
 	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	bool isHiddenInGame = true;
 	
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Collision", meta=(EditConditionHides, EditCondition="CollisionType == E_MagnetCollisionType::CONE_TRACE"))
-	float Height = 100.0f;
-	
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Collision", meta=(EditConditionHides, EditCondition="CollisionType == E_MagnetCollisionType::CONE_TRACE"))
-	float DistanceFront = 100.0f;
-	
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Collision", meta=(EditConditionHides, EditCondition="CollisionType == E_MagnetCollisionType::CONE_TRACE"))
-	float DistanceFrontSides = 100.0f;
-	
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Collision", meta=(EditConditionHides, EditCondition="CollisionType == E_MagnetCollisionType::CONE_TRACE"))
-	float DistanceBackSides = 100.0f;
-	
-	
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Collision", meta=(EditConditionHides, EditCondition="CollisionType == E_MagnetCollisionType::SPHERE_TRACE"))
-	float Radius = 100.0f;
-	
-	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(EditConditionHides, EditCondition="CollisionType != E_MagnetCollisionType::SPHERE_COLLISION"))
+	float Height = 100.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(EditConditionHides, EditCondition="CollisionType != E_MagnetCollisionType::SPHERE_COLLISION"))
+	float DistanceFront = 100.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(EditConditionHides, EditCondition="CollisionType == E_MagnetCollisionType::TRAPEZOID_COLLISION"))
+	float DistanceFrontSides = 100.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(EditConditionHides, EditCondition="CollisionType == E_MagnetCollisionType::TRAPEZOID_COLLISION"))
+	float DistanceBackSides = 100.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(EditConditionHides, EditCondition="CollisionType == E_MagnetCollisionType::BOX_COLLISION"))
+	float DistanceSides = 100.f;
+
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, meta=(EditConditionHides, EditCondition="CollisionType == E_MagnetCollisionType::SPHERE_COLLISION"))
+	float Radius = 100.f;
+};
+
+USTRUCT(BlueprintType)
+struct FMagnetPowerSettings
+{
+	GENERATED_BODY()
+
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Power")
 	E_MagnetPowerType PowerType = E_MagnetPowerType::REPULSE;
 	
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Power")
 	E_ForceDirection ForceDirection = E_ForceDirection::DEFAULT_UNCONTROLLED;
 	
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Power", meta=(EditConditionHides, EditCondition="CollisionType == E_MagnetCollisionType::COLLISION"))
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Power")
 	TArray<TSubclassOf<AActor>> TargetClasses;
 	
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Power", meta=(ClampMin = 0))
 	float PowerOnChara = 20.0f;
 	
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Power", meta=(ClampMin = 0))
-    float PowerOnObj = 20.0f;
+	float PowerOnObj = 20.0f;
 	
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Power")
 	bool isForceConstOnObj = false;
@@ -89,7 +96,53 @@ public:
 	
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Power", meta=(ClampMin = 0, EditConditionHides, EditCondition="Burst == true"))
 	float Timer = 0.0f;
+	
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Power")
+	float Delay = 0.0f;
+};
 
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_SixParams(FOnBeginOverlap, UPrimitiveComponent*, OverlappedComp, AActor*, OtherActor,
+	UPrimitiveComponent*, OtherComp, int32, OtherBodyIndex, bool, bFromSweep, const FHitResult&, SweepResult);
+
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_FourParams(FOnEndOverlap, UPrimitiveComponent*, OverlappedComp, AActor*, OtherActor,
+	UPrimitiveComponent*, OtherComp, int32, OtherBodyIndex);
+
+UCLASS( ClassGroup=(Custom), meta=(BlueprintSpawnableComponent), Blueprintable )
+class COUCHGAME_API UMagnetComponent : public USceneComponent
+{
+	GENERATED_BODY()
+
+public:	
+	// Sets default values for this component's properties
+	UMagnetComponent();
+	
+	// Called every frame
+	virtual void TickComponent(float DeltaTime, ELevelTick TickType, FActorComponentTickFunction* ThisTickFunction) override;
+	
+	UPROPERTY(BlueprintReadOnly, Category="Collision")
+	TObjectPtr<UShapeComponent> CollisionShape;
+	
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Collision")
+	FMagnetShapeSettings CollisionSettings;
+
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Power")
+	FMagnetPowerSettings PowerSettings;
+	
+	UFUNCTION(BlueprintCallable, Category="Collision")
+	void ApplyCollisionSettings(const FMagnetShapeSettings& NewCollisionSettings);
+	
+	UFUNCTION(BlueprintCallable, Category="Collision")
+	void ApplyPowerSettings(const FMagnetPowerSettings& NewPowerSettings);
+	
+	// à passer en public :
+	UFUNCTION(BlueprintCallable, Category="Collision")
+	void RebuildCollisionShape();
+	
+	UPROPERTY(BlueprintAssignable, Category="Collision")
+	FOnBeginOverlap BeginOverlap;
+	
+	UPROPERTY(BlueprintAssignable, Category="Collision")
+	FOnEndOverlap EndOverlap;
 	
 	UFUNCTION(BlueprintCallable, Category="Power")
 	FVector SetForceDirection(FVector MovingObjLoc, FTransform center, float force);
@@ -97,10 +150,26 @@ public:
 protected:
 	// Called when the game starts
 	virtual void BeginPlay() override;
-
+	
+	virtual void OnComponentDestroyed(bool bDestroyingHierarchy) override;
+    
+	UFUNCTION()
+	void OnShapeBeginOverlap(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
+							 UPrimitiveComponent* OtherComp, int32 OtherBodyIndex,
+							 bool bFromSweep, const FHitResult& SweepResult);
+	
+	UFUNCTION()
+	void OnShapeEndOverlap(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
+						   UPrimitiveComponent* OtherComp, int32 OtherBodyIndex);
+	
+#if WITH_EDITOR
+	virtual void PostEditChangeProperty(FPropertyChangedEvent& E) override;
+#endif
+	
+	
 private:
-	bool HasObject = false;
-	TArray<AActor*> Objects;
-	AActor* OtherActor = nullptr;
+	UClass* GetWantedShapeClass() const;
+	void ApplyShapeParameters();
+	void DestroyShape();
 	
 };
