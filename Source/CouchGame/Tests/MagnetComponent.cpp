@@ -259,6 +259,7 @@ void UMagnetComponent::RebuildCollisionShape()
         NewShape->SetHiddenInGame(CollisionSettings.isHiddenInGame);
         NewShape->SetGenerateOverlapEvents(true);
         NewShape->SetCollisionResponseToChannels(CollisionSettings.CollisionResponses);
+        NewShape->SetCollisionObjectType(CollisionSettings.ObjectType);
     	
         CollisionShape = NewShape;
     }
