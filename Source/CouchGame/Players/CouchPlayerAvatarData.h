@@ -40,52 +40,13 @@ public:
 	
 	//Power of Attraction and Repulsion
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Collision")
-	E_MagnetCollisionType CollisionType = E_MagnetCollisionType::BOX_COLLISION;
+	TObjectPtr<UShapeComponent> CollisionShape;
 	
-	
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Collision", meta=(EditConditionHides, EditCondition="CollisionType == E_MagnetCollisionType::CONE_TRACE"))
-	float Height = 100.0f;
-	
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Collision", meta=(EditConditionHides, EditCondition="CollisionType == E_MagnetCollisionType::CONE_TRACE"))
-	float DistanceFront = 100.0f;
-	
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Collision", meta=(EditConditionHides, EditCondition="CollisionType == E_MagnetCollisionType::CONE_TRACE"))
-	float DistanceFrontSides = 100.0f;
-	
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Collision", meta=(EditConditionHides, EditCondition="CollisionType == E_MagnetCollisionType::CONE_TRACE"))
-	float DistanceBackSides = 100.0f;
-	
-	
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Collision", meta=(EditConditionHides, EditCondition="CollisionType == E_MagnetCollisionType::SPHERE_TRACE"))
-	float Radius = 100.0f;
-	
-	
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Power")
-	E_MagnetPowerType PowerType = E_MagnetPowerType::REPULSE;
-	
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Power")
-	E_ForceDirection ForceDirection = E_ForceDirection::DEFAULT_UNCONTROLLED;
-	
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Power", meta=(EditConditionHides, EditCondition="CollisionType == E_MagnetCollisionType::BOX_COLLISION"))
-	TArray<TSubclassOf<AActor>> TargetClasses;
-	
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Power", meta=(ClampMin = 0))
-    float PowerOnChara = 20.0f;
-    	
-    UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Power", meta=(ClampMin = 0))
-    float PowerOnObj = 20.0f;
-	
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Power")
-	bool isForceConstOnObj = false;
-	
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Power")
-	bool isForceConstOnChara = false;
-	
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Power")
-	bool Burst = false;
-	
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Power", meta=(ClampMin = 0, EditConditionHides, EditCondition="Burst == true"))
-	float Timer = 0.0f;
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Collision")
+	FMagnetShapeSettings CollisionSettings;
+
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Collision")
+	FMagnetPowerSettings PowerSettings;
 	
 	
 	// Loads the soft reference of the Icon Texture2D for this player
