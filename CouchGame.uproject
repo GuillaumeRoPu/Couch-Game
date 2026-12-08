@@ -22,11 +22,11 @@
 			]
 		},
 		{
-			"Name": "AudioModulation",
+			"Name": "ActorPalette",
 			"Enabled": true
 		},
 		{
-			"Name": "ActorPalette",
+			"Name": "AudioModulation",
 			"Enabled": true
 		}
 	]
