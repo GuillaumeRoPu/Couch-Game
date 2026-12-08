@@ -15,9 +15,9 @@ enum class E_MagnetPowerType : uint8 {
 
 UENUM(BlueprintType)
 enum class E_MagnetCollisionType : uint8 {
-	COLLISION = 0 UMETA(DisplayName = "COLLISION"),
-	CONE_TRACE = 1 UMETA(DisplayName = "CONE_TRACE"),
-	SPHERE_TRACE = 2  UMETA(DisplayName = "SPHERE_TRACE"),
+	BOX_COLLISION = 0 UMETA(DisplayName = "BOX_COLLISION"),
+	TRAPEZOID_COLLISION = 1 UMETA(DisplayName = "TRAPEZOID_COLLISION"),
+	SPHERE_COLLISION = 2  UMETA(DisplayName = "SPHERE_COLLISION"),
 };
 
 UENUM(BlueprintType)
@@ -43,23 +43,23 @@ public:
 
 	
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Collision")
-	E_MagnetCollisionType CollisionType = E_MagnetCollisionType::COLLISION;
+	E_MagnetCollisionType CollisionType = E_MagnetCollisionType::BOX_COLLISION;
 	
 	
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Collision", meta=(EditConditionHides, EditCondition="CollisionType == E_MagnetCollisionType::CONE_TRACE"))
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Collision", meta=(EditConditionHides, EditCondition="CollisionType == E_MagnetCollisionType::TRAPEZOID_COLLISION"))
 	float Height = 100.0f;
 	
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Collision", meta=(EditConditionHides, EditCondition="CollisionType == E_MagnetCollisionType::CONE_TRACE"))
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Collision", meta=(EditConditionHides, EditCondition="CollisionType == E_MagnetCollisionType::TRAPEZOID_COLLISION"))
 	float DistanceFront = 100.0f;
 	
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Collision", meta=(EditConditionHides, EditCondition="CollisionType == E_MagnetCollisionType::CONE_TRACE"))
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Collision", meta=(EditConditionHides, EditCondition="CollisionType == E_MagnetCollisionType::TRAPEZOID_COLLISION"))
 	float DistanceFrontSides = 100.0f;
 	
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Collision", meta=(EditConditionHides, EditCondition="CollisionType == E_MagnetCollisionType::CONE_TRACE"))
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Collision", meta=(EditConditionHides, EditCondition="CollisionType == E_MagnetCollisionType::TRAPEZOID_COLLISION"))
 	float DistanceBackSides = 100.0f;
 	
 	
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Collision", meta=(EditConditionHides, EditCondition="CollisionType == E_MagnetCollisionType::SPHERE_TRACE"))
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Collision", meta=(EditConditionHides, EditCondition="CollisionType == E_MagnetCollisionType::SPHERE_COLLISION"))
 	float Radius = 100.0f;
 	
 	
@@ -69,7 +69,7 @@ public:
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Power")
 	E_ForceDirection ForceDirection = E_ForceDirection::DEFAULT_UNCONTROLLED;
 	
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Power", meta=(EditConditionHides, EditCondition="CollisionType == E_MagnetCollisionType::COLLISION"))
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Power", meta=(EditConditionHides, EditCondition="CollisionType == E_MagnetCollisionType::BOX_COLLISION"))
 	TArray<TSubclassOf<AActor>> TargetClasses;
 	
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Power", meta=(ClampMin = 0))
