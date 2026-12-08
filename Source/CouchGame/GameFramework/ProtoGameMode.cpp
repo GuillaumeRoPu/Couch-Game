@@ -132,6 +132,7 @@ void AProtoGameMode::FinishRestartPlayer(AController* NewPlayer, const FRotator&
 					MagnetComponent->CollisionSettings = Avatar->CollisionSettings;
 					MagnetComponent->PowerSettings = Avatar->PowerSettings;
 					MagnetComponent->CollisionShape = Avatar->CollisionShape;
+					MagnetComponent->ApplyCollisionSettings(Avatar->CollisionSettings);
 				}
 				if (UDecalComponent* DecalComponent = Character->GetComponentByClass<UDecalComponent>())
 				{

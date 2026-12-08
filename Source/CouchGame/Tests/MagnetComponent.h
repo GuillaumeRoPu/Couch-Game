@@ -38,6 +38,9 @@ struct FMagnetShapeSettings
 	E_MagnetCollisionType CollisionType = E_MagnetCollisionType::BOX_COLLISION;
 
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+    TEnumAsByte<ECollisionChannel> ObjectType = ECC_WorldDynamic;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
 	FCollisionResponseContainer CollisionResponses;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite)
