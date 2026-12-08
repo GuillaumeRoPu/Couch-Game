@@ -8,7 +8,7 @@
 #include "GameFramework/PlayerStart.h"
 
 
-void UCheckpointManagerSubsystem::RegisterCheckpoint(ABaseCheckpoint* Checkpoint)
+bool UCheckpointManagerSubsystem::RegisterCheckpoint(ABaseCheckpoint* Checkpoint)
 {
 	TryToFindPlayerStart();
 	if (Checkpoint != CurrentCheckpoint)
@@ -16,17 +16,21 @@ void UCheckpointManagerSubsystem::RegisterCheckpoint(ABaseCheckpoint* Checkpoint
 		if (CurrentCheckpoint && CurrentCheckpoint->CheckpointStrength > Checkpoint->CheckpointStrength)
 		{
 			GEngine->AddOnScreenDebugMessage(-1, 10.f, FColor::Blue, TEXT("Your new checkpoint SUCKS"));
-			return;
+			return false;
 		}
 		CurrentCheckpoint = Checkpoint;
 		OnRegisterCheckpoint.Broadcast(CurrentCheckpoint);
+		return true;
 	}
+	return false;
 }
 
 void UCheckpointManagerSubsystem::RegisterCheckpointAsBase(ABaseCheckpoint* Checkpoint)
 {
-	RegisterCheckpoint(Checkpoint);
-	OnRegisterBaseCheckpoint.Broadcast(CurrentCheckpoint);
+	if (RegisterCheckpoint(Checkpoint))
+	{
+		OnRegisterBaseCheckpoint.Broadcast(CurrentCheckpoint);
+	}
 }
 
 bool UCheckpointManagerSubsystem::AskToRespawnPlayer(AGameModeBase* CurrentGameMode, APlayerController* PlayerController, int PlayerId)
@@ -73,9 +77,10 @@ void UCheckpointManagerSubsystem::TryToFindPlayerStart()
 
 bool UCheckpointManagerSubsystem::AskToReloadLevel()
 {
+	OnLevelReload.Broadcast();
 	if (CurrentCheckpoint != nullptr)
 	{
-		CurrentCheckpoint->ReloadLevel();
+		CurrentCheckpoint->ReloadActors();
 		return true;
 	}
 	return false;

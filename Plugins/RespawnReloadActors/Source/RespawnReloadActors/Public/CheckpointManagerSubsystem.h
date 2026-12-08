@@ -10,6 +10,7 @@
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRegisterCheckpoint, ABaseCheckpoint*, Checkpoint);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnBaseCheckpointRegistered, ABaseCheckpoint*, Checkpoint);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnLevelReload);
 
 /**
  * 
@@ -20,7 +21,7 @@ class RESPAWNRELOADACTORS_API UCheckpointManagerSubsystem : public UGameInstance
 	GENERATED_BODY()
 	
 public:
-	void RegisterCheckpoint(ABaseCheckpoint* Checkpoint);
+	bool RegisterCheckpoint(ABaseCheckpoint* Checkpoint);
 	
 	void RegisterCheckpointAsBase(ABaseCheckpoint* Checkpoint);
 	
@@ -28,10 +29,15 @@ public:
 	
 	bool AskToReloadLevel();
 	
+	ABaseCheckpoint* GetCurrentCheckpoint() { return CurrentCheckpoint; }
+	
 	UPROPERTY(BlueprintAssignable)
 	FOnRegisterCheckpoint OnRegisterCheckpoint;
 	
 	FOnBaseCheckpointRegistered OnRegisterBaseCheckpoint;
+	
+	UPROPERTY(BlueprintAssignable)
+	FOnLevelReload OnLevelReload;
 	
 private:
 	UPROPERTY()

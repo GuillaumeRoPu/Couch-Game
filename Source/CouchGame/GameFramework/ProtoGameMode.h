@@ -9,6 +9,7 @@
 #include "Players/LifeComponent.h"
 #include "ProtoGameMode.generated.h"
 
+enum class ECouchGameFlowState : uint8;
 class AProtoCharacter;
 
 UENUM(BlueprintType)
@@ -82,4 +83,7 @@ private:
 	
 	UPROPERTY()
 	TArray<FTimerHandle> DeathTimerHandles;
+	
+	UFUNCTION()
+	void OnGameFlowStateChanged(ECouchGameFlowState OldState, ECouchGameFlowState NewState);
 };
