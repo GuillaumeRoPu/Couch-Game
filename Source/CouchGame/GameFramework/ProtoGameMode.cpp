@@ -129,35 +129,9 @@ void AProtoGameMode::FinishRestartPlayer(AController* NewPlayer, const FRotator&
 				}
 				if (UMagnetComponent* MagnetComponent = Character->GetComponentByClass<UMagnetComponent>())
 				{
-					MagnetComponent->PowerType = Avatar->PowerType;
-					MagnetComponent->CollisionType = Avatar->CollisionType;
-					MagnetComponent->ForceDirection = Avatar->ForceDirection;
-					
-					switch (Avatar->CollisionType)
-					{
-						case E_MagnetCollisionType::TRAPEZOID_COLLISION:
-							MagnetComponent->Height = Avatar->Height;
-							MagnetComponent->DistanceFront = Avatar->DistanceFront;
-							MagnetComponent->DistanceFrontSides = Avatar->DistanceFrontSides;
-							MagnetComponent->DistanceBackSides = Avatar->DistanceBackSides;
-						
-						case E_MagnetCollisionType::SPHERE_COLLISION:
-							MagnetComponent->Radius = Avatar->Radius;
-					
-						case E_MagnetCollisionType::BOX_COLLISION:
-							MagnetComponent->TargetClasses = Avatar->TargetClasses;
-					}
-					
-					MagnetComponent->PowerOnChara = Avatar->PowerOnChara;
-					MagnetComponent->PowerOnObj = Avatar->PowerOnObj;
-					MagnetComponent->isForceConstOnObj = Avatar->isForceConstOnObj;
-					MagnetComponent->isForceConstOnChara = Avatar->isForceConstOnChara;
-					
-					MagnetComponent->Burst = Avatar->Burst;
-					if (Avatar->Burst)
-					{
-						MagnetComponent->Timer = Avatar->Timer;
-					}
+					MagnetComponent->CollisionSettings = Avatar->CollisionSettings;
+					MagnetComponent->PowerSettings = Avatar->PowerSettings;
+					MagnetComponent->CollisionShape = Avatar->CollisionShape;
 				}
 				if (UDecalComponent* DecalComponent = Character->GetComponentByClass<UDecalComponent>())
 				{
