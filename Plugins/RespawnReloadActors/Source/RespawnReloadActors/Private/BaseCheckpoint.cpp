@@ -58,7 +58,10 @@ void ABaseCheckpoint::ReloadActors()
 {
 	for (AReloadableActors* Actor : ReloadableActors)
 	{
-		Actor->OnReloadActor();
+		if (Actor)
+		{
+			Actor->OnReloadActor();
+		}
 	}
 }
 

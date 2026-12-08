@@ -57,22 +57,27 @@ void UCheckpointManagerSubsystem::TryToFindPlayerStart()
 		{
 			for (TActorIterator<APlayerStart> PlayerStartIt(GetWorld()); PlayerStartIt; ++PlayerStartIt)
 			{
-				(*PlayerStartIt)->Destroy();
+				if ((*PlayerStartIt) != (*It))
+				{
+					(*PlayerStartIt)->Destroy();
+				}
 			}
 			PlayerStart = *It;
 			return;
 		}
 	}
 	
+	FVector PlayerStartLocation(0.0f, 0.0f, 0.0f);
+	
 	for (TActorIterator<APlayerStart> PlayerStartIt(GetWorld()); PlayerStartIt; ++PlayerStartIt)
 	{
+		PlayerStartLocation = (*PlayerStartIt)->GetActorLocation();
 		(*PlayerStartIt)->Destroy();
 	}
 	
-	FVector Location(0.0f, 0.0f, 0.0f);
 	FRotator Rotation(0.0f, 0.0f, 0.0f);
 	FActorSpawnParameters SpawnInfo;
-	PlayerStart = GetWorld()->SpawnActor<ACustomPlayerStart>(Location, Rotation, SpawnInfo);
+	PlayerStart = GetWorld()->SpawnActor<ACustomPlayerStart>(PlayerStartLocation, Rotation, SpawnInfo);
 }
 
 bool UCheckpointManagerSubsystem::AskToReloadLevel()
