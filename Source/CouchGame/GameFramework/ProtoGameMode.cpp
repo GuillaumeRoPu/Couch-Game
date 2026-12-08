@@ -167,7 +167,10 @@ void AProtoGameMode::RespawnPlayers()
 				DeadPawn->Destroy();
 			}
 	
-			CheckpointManagerSubsystem->AskToRespawnPlayer(this, PC, i);
+			if (!CheckpointManagerSubsystem->AskToRespawnPlayer(this, PC, i))
+			{
+				RestartPlayer(PC);
+			}
 		}
 	}
 	for (FTimerHandle Handle : DeathTimerHandles)

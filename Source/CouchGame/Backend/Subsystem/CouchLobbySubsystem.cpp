@@ -3,6 +3,7 @@
 
 #include "CouchLobbySubsystem.h"
 
+#include "CheckpointManagerSubsystem.h"
 #include "EnhancedInputSubsystems.h"
 #include "GameFramework/GameModeBase.h"
 #include "Kismet/GameplayStatics.h"
