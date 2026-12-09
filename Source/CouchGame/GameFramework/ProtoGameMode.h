@@ -66,6 +66,8 @@ protected:
 	
 	virtual void InitGame(const FString& MapName, const FString& Options, FString& ErrorMessage) override;
 	
+	virtual void FailedToRestartPlayer(AController* NewPlayer) override;
+	
 	//Called whenever the player has finished its restart
 	virtual void FinishRestartPlayer(AController* NewPlayer, const FRotator& StartRotation) override;
 	

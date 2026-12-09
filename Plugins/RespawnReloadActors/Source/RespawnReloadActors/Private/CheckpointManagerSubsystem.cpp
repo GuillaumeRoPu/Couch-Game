@@ -40,6 +40,7 @@ bool UCheckpointManagerSubsystem::AskToRespawnPlayer(AGameModeBase* CurrentGameM
 		FVector RespawnLocation = CurrentCheckpoint->GetRespawnLocation(PlayerId);
 		PlayerStart->SetActorLocation(RespawnLocation);
 		CurrentGameMode->RestartPlayer(PlayerController);
+		return true;
 	}
 	return false;
 }
@@ -83,10 +84,10 @@ void UCheckpointManagerSubsystem::TryToFindPlayerStart()
 bool UCheckpointManagerSubsystem::AskToReloadLevel()
 {
 	OnLevelReload.Broadcast();
-	if (CurrentCheckpoint != nullptr)
-	{
-		CurrentCheckpoint->ReloadActors();
-		return true;
-	}
-	return false;
+	//if (CurrentCheckpoint != nullptr)
+	//{
+	//	CurrentCheckpoint->ReloadActors();
+	//	return true;
+	//}
+	return true;
 }

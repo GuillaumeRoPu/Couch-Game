@@ -6,6 +6,7 @@
 #include "ProtoGameHUD.h"
 #include "Backend/Subsystem/CouchLobbySubsystem.h"
 #include "Components/DecalComponent.h"
+#include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetMaterialLibrary.h"
 #include "Players/ProtoPlayerState.h"
 #include "Players/ProtoPlayerController.h"
@@ -39,6 +40,12 @@ void AProtoGameMode::InitGame(const FString& MapName, const FString& Options, FS
 		}
 	}
 #endif
+}
+
+void AProtoGameMode::FailedToRestartPlayer(AController* NewPlayer)
+{
+	GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Green, FString::Printf(TEXT("Player %d doesn't have a base pawn"), Cast<APlayerController>(NewPlayer)->GetLocalPlayer()->GetControllerId()));
+	Super::FailedToRestartPlayer(NewPlayer);
 }
 
 void AProtoGameMode::HUDSpawned()
@@ -130,6 +137,7 @@ void AProtoGameMode::FinishRestartPlayer(AController* NewPlayer, const FRotator&
 					GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Cyan, TEXT("Found Chara"));
 					if (UAnimBlueprint* ABP = Avatar->LoadAnimationBlueprint())
 					{
+						GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Green, TEXT("Animation bp loaded"));
 						Character->GetMesh()->SetAnimInstanceClass(ABP->GeneratedClass);
 					}
 				}
@@ -158,6 +166,7 @@ void AProtoGameMode::RespawnPlayers()
 {
 	for (int i = 0; i < LobbySubsystem->GetJoinedPlayerCount(); i++)
 	{
+		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Yellow, FString::Printf(TEXT("Started respawn for player %d"), i));
 		APlayerController* PC = LobbySubsystem->GetPlayerControllerForPlayerIndex(i);
 		if (PC)
 		{
@@ -166,10 +175,33 @@ void AProtoGameMode::RespawnPlayers()
 				PC->UnPossess();
 				DeadPawn->Destroy();
 			}
-	
+			GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Yellow, FString::Printf(TEXT("Starting restart with subsystem for player %d"), i));
 			if (!CheckpointManagerSubsystem->AskToRespawnPlayer(this, PC, i))
 			{
+				GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Yellow, FString::Printf(TEXT("Failed restart with subsystem for player %d"), i));
 				RestartPlayer(PC);
+			}
+			
+			if (PC)
+			{
+				if (APawn* DeadPawn = PC->GetPawn())
+				{
+					
+				}
+				else
+				{
+					GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Yellow, FString::Printf(TEXT("Creating player because of no Pawn for player %d"), i));
+					if (!GetDefaultPawnClassForController(PC))
+					{
+						GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Orange, FString::Printf(TEXT("Player %d doesn't have a base pawn"), i));
+					}
+					
+				}
+			}
+			else
+			{
+				GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Yellow, FString::Printf(TEXT("Creating player because of no PC for player %d"), i));
+				RestartPlayer(UGameplayStatics::GetPlayerControllerFromID(GetWorld(), i));
 			}
 		}
 	}

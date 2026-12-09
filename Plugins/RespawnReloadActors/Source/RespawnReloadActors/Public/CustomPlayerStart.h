@@ -14,6 +14,10 @@ class RESPAWNRELOADACTORS_API ACustomPlayerStart : public APlayerStart
 {
 	GENERATED_BODY()
 	
+public:
+	// ACustomPlayerStart(const FObjectInitializer& ObjectInitializer);
+	ACustomPlayerStart(const FObjectInitializer& InitializerModule);
+	// ENGINE_API APlayerStart(const FObjectInitializer& ObjectInitializer);	
 protected:
 	virtual void BeginPlay() override;
 };

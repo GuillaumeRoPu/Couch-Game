@@ -3373,6 +3373,10 @@
 			"Type": "UFS"
 		},
 		{
+			"Path": "$(EngineDir)/Plugins/Experimental/ActorPalette/ActorPalette.uplugin",
+			"Type": "UFS"
+		},
+		{
 			"Path": "$(EngineDir)/Plugins/Experimental/AutomationUtils/AutomationUtils.uplugin",
 			"Type": "UFS"
 		},
@@ -3629,6 +3633,10 @@
 			"Type": "UFS"
 		},
 		{
+			"Path": "$(EngineDir)/Plugins/Runtime/AudioModulation/AudioModulation.uplugin",
+			"Type": "UFS"
+		},
+		{
 			"Path": "$(EngineDir)/Plugins/Runtime/AudioSynesthesia/AudioSynesthesia.uplugin",
 			"Type": "UFS"
 		},
@@ -3787,12 +3795,17 @@
 		{
 			"Path": "$(ProjectDir)/CouchGame.uproject",
 			"Type": "UFS"
+		},
+		{
+			"Path": "$(ProjectDir)/Plugins/RespawnReloadActors/RespawnReloadActors.uplugin",
+			"Type": "UFS"
 		}
 	],
 	"BuildPlugins": [
 		"ACLPlugin",
 		"AISupport",
 		"ActorLayerUtilities",
+		"ActorPalette",
 		"ActorSequence",
 		"AdvancedRenamer",
 		"AlembicImporter",
@@ -3811,6 +3824,7 @@
 		"AssetTags",
 		"AudioCapture",
 		"AudioInsights",
+		"AudioModulation",
 		"AudioSynesthesia",
 		"AudioWidgets",
 		"AutomationUtils",
@@ -3946,6 +3960,7 @@
 		"RenderDocPlugin",
 		"RenderGraphInsights",
 		"ResonanceAudio",
+		"RespawnReloadActors",
 		"RiderSourceCodeAccess",
 		"RigLogic",
 		"RigVM",
