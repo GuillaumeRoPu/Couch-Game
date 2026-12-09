@@ -54,11 +54,14 @@ FVector ABaseCheckpoint::GetRespawnLocation(int Id)
 	return(GetActorLocation());
 }
 
-void ABaseCheckpoint::ReloadLevel()
+void ABaseCheckpoint::ReloadActors()
 {
 	for (AReloadableActors* Actor : ReloadableActors)
 	{
-		Actor->OnReloadActor();
+		if (Actor)
+		{
+			Actor->OnReloadActor();
+		}
 	}
 }
 
@@ -71,6 +74,7 @@ void ABaseCheckpoint::BeginPlay()
 	CheckpointSubsystem = GetGameInstance()->GetSubsystem<UCheckpointManagerSubsystem>();
 	BoxComponent->OnComponentBeginOverlap.AddDynamic(this, &ABaseCheckpoint::OnCheckpointOverlap);
 	CheckpointSubsystem->OnRegisterCheckpoint.AddDynamic(this, &ABaseCheckpoint::Registered);
+	CheckpointSubsystem->OnLevelReload.AddDynamic(this, &ABaseCheckpoint::ReloadActors);
 	if (BaseCheckpoint)
 	{
 		CheckpointSubsystem->RegisterCheckpointAsBase(this);

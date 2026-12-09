@@ -8,7 +8,7 @@
 #include "GameFramework/PlayerStart.h"
 
 
-void UCheckpointManagerSubsystem::RegisterCheckpoint(ABaseCheckpoint* Checkpoint)
+bool UCheckpointManagerSubsystem::RegisterCheckpoint(ABaseCheckpoint* Checkpoint)
 {
 	TryToFindPlayerStart();
 	if (Checkpoint != CurrentCheckpoint)
@@ -16,17 +16,21 @@ void UCheckpointManagerSubsystem::RegisterCheckpoint(ABaseCheckpoint* Checkpoint
 		if (CurrentCheckpoint && CurrentCheckpoint->CheckpointStrength > Checkpoint->CheckpointStrength)
 		{
 			GEngine->AddOnScreenDebugMessage(-1, 10.f, FColor::Blue, TEXT("Your new checkpoint SUCKS"));
-			return;
+			return false;
 		}
 		CurrentCheckpoint = Checkpoint;
 		OnRegisterCheckpoint.Broadcast(CurrentCheckpoint);
+		return true;
 	}
+	return false;
 }
 
 void UCheckpointManagerSubsystem::RegisterCheckpointAsBase(ABaseCheckpoint* Checkpoint)
 {
-	RegisterCheckpoint(Checkpoint);
-	OnRegisterBaseCheckpoint.Broadcast(CurrentCheckpoint);
+	if (RegisterCheckpoint(Checkpoint))
+	{
+		OnRegisterBaseCheckpoint.Broadcast(CurrentCheckpoint);
+	}
 }
 
 bool UCheckpointManagerSubsystem::AskToRespawnPlayer(AGameModeBase* CurrentGameMode, APlayerController* PlayerController, int PlayerId)
@@ -53,29 +57,35 @@ void UCheckpointManagerSubsystem::TryToFindPlayerStart()
 		{
 			for (TActorIterator<APlayerStart> PlayerStartIt(GetWorld()); PlayerStartIt; ++PlayerStartIt)
 			{
-				(*PlayerStartIt)->Destroy();
+				if ((*PlayerStartIt) != (*It))
+				{
+					(*PlayerStartIt)->Destroy();
+				}
 			}
 			PlayerStart = *It;
 			return;
 		}
 	}
 	
+	FVector PlayerStartLocation(0.0f, 0.0f, 0.0f);
+	
 	for (TActorIterator<APlayerStart> PlayerStartIt(GetWorld()); PlayerStartIt; ++PlayerStartIt)
 	{
+		PlayerStartLocation = (*PlayerStartIt)->GetActorLocation();
 		(*PlayerStartIt)->Destroy();
 	}
 	
-	FVector Location(0.0f, 0.0f, 0.0f);
 	FRotator Rotation(0.0f, 0.0f, 0.0f);
 	FActorSpawnParameters SpawnInfo;
-	PlayerStart = GetWorld()->SpawnActor<ACustomPlayerStart>(Location, Rotation, SpawnInfo);
+	PlayerStart = GetWorld()->SpawnActor<ACustomPlayerStart>(PlayerStartLocation, Rotation, SpawnInfo);
 }
 
 bool UCheckpointManagerSubsystem::AskToReloadLevel()
 {
+	OnLevelReload.Broadcast();
 	if (CurrentCheckpoint != nullptr)
 	{
-		CurrentCheckpoint->ReloadLevel();
+		CurrentCheckpoint->ReloadActors();
 		return true;
 	}
 	return false;

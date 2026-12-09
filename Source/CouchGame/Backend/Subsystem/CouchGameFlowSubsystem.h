@@ -6,8 +6,9 @@
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "Backend/CouchDevSettings.h" 
 #include "CouchLobbySubsystem.h"
-#include "GameFramework/ProtoGameMode.h"
 #include "CouchGameFlowSubsystem.generated.h"
+
+class AProtoGameMode;
 
 DEFINE_LOG_CATEGORY_STATIC(LogCouchGameFlow, Log, All);
 

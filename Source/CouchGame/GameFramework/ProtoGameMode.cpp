@@ -50,7 +50,10 @@ void AProtoGameMode::BeginPlay()
 {
 	Super::BeginPlay();
 	
-	GetGameInstance()->GetSubsystem<UCouchGameFlowSubsystem>()->OnGameModeBeginPlay(this);
+	UCouchGameFlowSubsystem* Gameflow = GetGameInstance()->GetSubsystem<UCouchGameFlowSubsystem>();
+	Gameflow->OnGameModeBeginPlay(this);
+	Gameflow->OnGameFlowStateChanged.AddDynamic(this, &AProtoGameMode::OnGameFlowStateChanged);
+	
 	CheckpointManagerSubsystem = GetGameInstance()->GetSubsystem<UCheckpointManagerSubsystem>();
 	LobbySubsystem = GetGameInstance()->GetSubsystem<UCouchLobbySubsystem>();
 	
@@ -76,8 +79,11 @@ void AProtoGameMode::FinishRestartPlayer(AController* NewPlayer, const FRotator&
 {
 	Super::FinishRestartPlayer(NewPlayer, StartRotation);
 	
+	
+	GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Cyan, TEXT("FinishRestart"));
 	if (APlayerController* PlayerController = Cast<APlayerController>(NewPlayer))
 	{
+		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Cyan, TEXT("FoundPC"));
 		if (AProtoCharacter* Character = Cast<AProtoCharacter>(PlayerController->GetPawn()))
 		{
 			ActivePlayerPawns.AddUnique(Character);
@@ -161,7 +167,10 @@ void AProtoGameMode::RespawnPlayers()
 				DeadPawn->Destroy();
 			}
 	
-			CheckpointManagerSubsystem->AskToRespawnPlayer(this, PC, i);
+			if (!CheckpointManagerSubsystem->AskToRespawnPlayer(this, PC, i))
+			{
+				RestartPlayer(PC);
+			}
 		}
 	}
 	for (FTimerHandle Handle : DeathTimerHandles)
@@ -173,6 +182,14 @@ void AProtoGameMode::RespawnPlayers()
 	}
 	DeathTimerHandles.Empty();
 	CheckpointManagerSubsystem->AskToReloadLevel();
+}
+
+void AProtoGameMode::OnGameFlowStateChanged(ECouchGameFlowState OldState, ECouchGameFlowState NewState)
+{
+	if (NewState == ECouchGameFlowState::Gameplay)
+	{
+		RespawnPlayers();
+	}
 }
 
 void AProtoGameMode::OnPlayerDied(ACharacter* Character, AController* DamageInstigator, AActor* DamageCauser, FCouchDamageContext Context)
