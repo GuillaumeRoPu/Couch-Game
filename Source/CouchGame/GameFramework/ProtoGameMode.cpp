@@ -3,10 +3,10 @@
 
 #include "ProtoGameMode.h"
 
+#include "EngineUtils.h"
 #include "ProtoGameHUD.h"
 #include "Backend/Subsystem/CouchLobbySubsystem.h"
 #include "Components/DecalComponent.h"
-#include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetMaterialLibrary.h"
 #include "Players/ProtoPlayerState.h"
 #include "Players/ProtoPlayerController.h"
@@ -44,7 +44,7 @@ void AProtoGameMode::InitGame(const FString& MapName, const FString& Options, FS
 
 void AProtoGameMode::FailedToRestartPlayer(AController* NewPlayer)
 {
-	GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Green, FString::Printf(TEXT("Player %d doesn't have a base pawn"), Cast<APlayerController>(NewPlayer)->GetLocalPlayer()->GetControllerId()));
+	GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, FString::Printf(TEXT("Player %d FAILED RESTART"), Cast<APlayerController>(NewPlayer)->GetLocalPlayer()->GetControllerId()));
 	Super::FailedToRestartPlayer(NewPlayer);
 }
 
@@ -179,10 +179,39 @@ void AProtoGameMode::RespawnPlayers()
 {
 	for (int i = 0; i < LobbySubsystem->GetJoinedPlayerCount(); i++)
 	{
+		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Black, TEXT("-------------------------"));
 		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Yellow, FString::Printf(TEXT("Started respawn for player %d"), i));
 		APlayerController* PC = LobbySubsystem->GetPlayerControllerForPlayerIndex(i);
 		if (PC)
 		{
+			//Check if default Pawn class exists
+			if (!IsValid(GetDefaultPawnClassForController(PC)))
+			{
+				GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Orange, FString::Printf(TEXT("Player %d doesn't have a base pawn 1st Test"), i));
+			}
+			else
+			{
+				//FRotator StartRotation(0,0,0);
+				//FVector StartLocation(0,0,0);
+//
+				//FTransform Transform = FTransform(StartRotation, StartLocation);
+				//FActorSpawnParameters SpawnInfo;
+				//SpawnInfo.Instigator = GetInstigator();
+				//SpawnInfo.ObjectFlags |= RF_Transient;
+				//UClass* PawnClass = GetDefaultPawnClassForController(Cast<AController>(PC));
+				//APawn* ResultPawn = GetWorld()->SpawnActor<APawn>(PawnClass, Transform, SpawnInfo);
+				//if (IsValid(ResultPawn))
+				//{
+				//	GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Green, FString::Printf(TEXT("Player %d pawn is valid"), i));
+				//	GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Green, FString::Printf(TEXT("Name of pawn class %s"), *GetNameSafe(GetDefaultPawnClassForController(PC))));
+//
+				//}
+				//else
+				//{
+				//	GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, FString::Printf(TEXT("Player %d pawn isn't valid"), i));
+				//	GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Red, FString::Printf(TEXT("Name of pawn class %s"), *GetNameSafe(GetDefaultPawnClassForController(PC))));
+				//}
+			}
 			if (APawn* DeadPawn = PC->GetPawn())
 			{
 				PC->UnPossess();
@@ -195,6 +224,19 @@ void AProtoGameMode::RespawnPlayers()
 				RestartPlayer(PC);
 			}
 			
+			//FRotator StartRotation(0,0,0);
+			//FVector StartLocation(0,0,0);
+//
+			//FTransform Transform = FTransform(StartRotation, StartLocation);
+			//FActorSpawnParameters SpawnInfo;
+			//SpawnInfo.Instigator = GetInstigator();
+			//SpawnInfo.ObjectFlags |= RF_Transient;
+			//UClass* PawnClass = GetDefaultPawnClassForController(Cast<AController>(PC));
+			//APawn* ResultPawn = GetWorld()->SpawnActor<APawn>(PawnClass, Transform, SpawnInfo);
+			//
+			//PC->Possess(ResultPawn);
+			//RestartPlayer(PC);
+			
 			if (PC)
 			{
 				if (APawn* DeadPawn = PC->GetPawn())
@@ -203,10 +245,10 @@ void AProtoGameMode::RespawnPlayers()
 				}
 				else
 				{
-					GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Yellow, FString::Printf(TEXT("Creating player because of no Pawn for player %d"), i));
-					if (!GetDefaultPawnClassForController(PC))
+					GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Orange, FString::Printf(TEXT("Player doesn't have a Pawn for player %d"), i));
+					if (GetDefaultPawnClassForController(PC) == nullptr)
 					{
-						GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Orange, FString::Printf(TEXT("Player %d doesn't have a base pawn"), i));
+						GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Orange, FString::Printf(TEXT("Player %d doesn't have a base pawn 2nd Test"), i));
 					}
 					
 				}
@@ -214,7 +256,6 @@ void AProtoGameMode::RespawnPlayers()
 			else
 			{
 				GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Yellow, FString::Printf(TEXT("Creating player because of no PC for player %d"), i));
-				RestartPlayer(UGameplayStatics::GetPlayerControllerFromID(GetWorld(), i));
 			}
 		}
 	}

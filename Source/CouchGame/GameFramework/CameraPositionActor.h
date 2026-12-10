@@ -20,10 +20,10 @@ struct COUCHGAME_API FCameraPositionData
 	GENERATED_BODY()
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Config, Category = "Couch|Camera")
-	FVector Location;
+	FVector Location = FVector::ZeroVector;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Config, Category = "Couch|Camera")
-	FRotator Rotation;
+	FRotator Rotation = FRotator::ZeroRotator;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Config, Category = "Couch|Camera")
 	TEnumAsByte<ECameraTransitionType> TransitionType = Instantaneous;
