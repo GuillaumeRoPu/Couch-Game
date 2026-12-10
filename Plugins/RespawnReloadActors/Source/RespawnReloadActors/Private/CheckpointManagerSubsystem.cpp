@@ -39,7 +39,8 @@ bool UCheckpointManagerSubsystem::AskToRespawnPlayer(AGameModeBase* CurrentGameM
 	{
 		FVector RespawnLocation = CurrentCheckpoint->GetRespawnLocation(PlayerId);
 		PlayerStart->SetActorLocation(RespawnLocation);
-		CurrentGameMode->RestartPlayer(PlayerController);
+		CurrentGameMode->RestartPlayerAtTransform(PlayerController, PlayerStart->GetActorTransform());
+		GEngine->AddOnScreenDebugMessage(-1, 10.f, FColor::Purple, TEXT("Respawn Player / changed player start location"));
 		return true;
 	}
 	return false;
@@ -51,7 +52,8 @@ void UCheckpointManagerSubsystem::TryToFindPlayerStart()
 	{
 		return;
 	}
-	
+	GEngine->AddOnScreenDebugMessage(-1, 10.f, FColor::Purple, TEXT("Finding Player Start"));
+
 	if (TActorIterator<ACustomPlayerStart> It(GetWorld()); It)
 	{
 		if (It)
