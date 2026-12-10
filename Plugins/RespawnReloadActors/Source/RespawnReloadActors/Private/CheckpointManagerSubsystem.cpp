@@ -66,6 +66,7 @@ void UCheckpointManagerSubsystem::TryToFindPlayerStart()
 				}
 			}
 			PlayerStart = *It;
+			OnGetPlayerStart.Broadcast(PlayerStart);
 			return;
 		}
 	}
@@ -81,6 +82,7 @@ void UCheckpointManagerSubsystem::TryToFindPlayerStart()
 	FRotator Rotation(0.0f, 0.0f, 0.0f);
 	FActorSpawnParameters SpawnInfo;
 	PlayerStart = GetWorld()->SpawnActor<ACustomPlayerStart>(PlayerStartLocation, Rotation, SpawnInfo);
+	OnGetPlayerStart.Broadcast(PlayerStart);
 }
 
 bool UCheckpointManagerSubsystem::AskToReloadLevel()

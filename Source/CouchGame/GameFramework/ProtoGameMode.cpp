@@ -3,10 +3,10 @@
 
 #include "ProtoGameMode.h"
 
-#include "EngineUtils.h"
 #include "ProtoGameHUD.h"
 #include "Backend/Subsystem/CouchLobbySubsystem.h"
 #include "Components/DecalComponent.h"
+#include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetMaterialLibrary.h"
 #include "Players/ProtoPlayerState.h"
 #include "Players/ProtoPlayerController.h"
@@ -63,6 +63,8 @@ void AProtoGameMode::BeginPlay()
 	
 	CheckpointManagerSubsystem = GetGameInstance()->GetSubsystem<UCheckpointManagerSubsystem>();
 	LobbySubsystem = GetGameInstance()->GetSubsystem<UCouchLobbySubsystem>();
+	
+	CheckpointManagerSubsystem->OnGetPlayerStart.AddDynamic(this, &AProtoGameMode::OnGetPlayerStart);
 	
 	if (UGameInstance* GameInstance = GetGameInstance())
 	{
@@ -184,34 +186,6 @@ void AProtoGameMode::RespawnPlayers()
 		APlayerController* PC = LobbySubsystem->GetPlayerControllerForPlayerIndex(i);
 		if (PC)
 		{
-			//Check if default Pawn class exists
-			if (!IsValid(GetDefaultPawnClassForController(PC)))
-			{
-				GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Orange, FString::Printf(TEXT("Player %d doesn't have a base pawn 1st Test"), i));
-			}
-			else
-			{
-				//FRotator StartRotation(0,0,0);
-				//FVector StartLocation(0,0,0);
-//
-				//FTransform Transform = FTransform(StartRotation, StartLocation);
-				//FActorSpawnParameters SpawnInfo;
-				//SpawnInfo.Instigator = GetInstigator();
-				//SpawnInfo.ObjectFlags |= RF_Transient;
-				//UClass* PawnClass = GetDefaultPawnClassForController(Cast<AController>(PC));
-				//APawn* ResultPawn = GetWorld()->SpawnActor<APawn>(PawnClass, Transform, SpawnInfo);
-				//if (IsValid(ResultPawn))
-				//{
-				//	GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Green, FString::Printf(TEXT("Player %d pawn is valid"), i));
-				//	GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Green, FString::Printf(TEXT("Name of pawn class %s"), *GetNameSafe(GetDefaultPawnClassForController(PC))));
-//
-				//}
-				//else
-				//{
-				//	GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, FString::Printf(TEXT("Player %d pawn isn't valid"), i));
-				//	GEngine->AddOnScreenDebugMessage(-1, 15.f, FColor::Red, FString::Printf(TEXT("Name of pawn class %s"), *GetNameSafe(GetDefaultPawnClassForController(PC))));
-				//}
-			}
 			if (APawn* DeadPawn = PC->GetPawn())
 			{
 				PC->UnPossess();
@@ -223,20 +197,7 @@ void AProtoGameMode::RespawnPlayers()
 				GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Yellow, FString::Printf(TEXT("Failed restart with subsystem for player %d"), i));
 				RestartPlayer(PC);
 			}
-			
-			//FRotator StartRotation(0,0,0);
-			//FVector StartLocation(0,0,0);
-//
-			//FTransform Transform = FTransform(StartRotation, StartLocation);
-			//FActorSpawnParameters SpawnInfo;
-			//SpawnInfo.Instigator = GetInstigator();
-			//SpawnInfo.ObjectFlags |= RF_Transient;
-			//UClass* PawnClass = GetDefaultPawnClassForController(Cast<AController>(PC));
-			//APawn* ResultPawn = GetWorld()->SpawnActor<APawn>(PawnClass, Transform, SpawnInfo);
-			//
-			//PC->Possess(ResultPawn);
-			//RestartPlayer(PC);
-			
+
 			if (PC)
 			{
 				if (APawn* DeadPawn = PC->GetPawn())
@@ -275,6 +236,29 @@ void AProtoGameMode::OnGameFlowStateChanged(ECouchGameFlowState OldState, ECouch
 	if (NewState == ECouchGameFlowState::Gameplay)
 	{
 		RespawnPlayers();
+	}
+	else if (NewState == ECouchGameFlowState::Lobby)
+	{
+		APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+		if (APawn* DeadPawn = PC->GetPawn())
+		{
+			PC->UnPossess();
+			DeadPawn->Destroy();
+		}
+		CheckpointManagerSubsystem->AskToRespawnPlayer(this, PC, 0);
+		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Silver, TEXT("Yes I went there"));
+	}
+}
+
+void AProtoGameMode::OnGetPlayerStart(APlayerStart* PlayerStart)
+{
+	if (APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0))
+	{
+		if (APawn* Pawn = PC->GetPawn())
+		{
+			Pawn->SetActorLocation(PlayerStart->GetActorLocation());
+			GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Silver, TEXT("Yes I went here"));
+		}
 	}
 }
 

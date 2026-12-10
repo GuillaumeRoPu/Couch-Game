@@ -89,6 +89,9 @@ private:
 	UFUNCTION()
 	void OnGameFlowStateChanged(ECouchGameFlowState OldState, ECouchGameFlowState NewState);
 	
+	UFUNCTION()
+	void OnGetPlayerStart(APlayerStart* PlayerStart);
+	
 	//UFUNCTION()
 	//void OnCouchPlayerJoined(int32 CouchPlayerIndex, ECouchInputScheme Scheme, FCouchInputSchemeMapping SchemeMapping, FKey TriggerKey, int32 DeviceId, UCouchPlayerAvatarData* Avatar);
 };

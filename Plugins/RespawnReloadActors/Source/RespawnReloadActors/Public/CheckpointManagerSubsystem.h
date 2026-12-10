@@ -11,6 +11,7 @@
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnRegisterCheckpoint, ABaseCheckpoint*, Checkpoint);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnBaseCheckpointRegistered, ABaseCheckpoint*, Checkpoint);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnLevelReload);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE_OneParam(FOnGetPlayerStart, APlayerStart*, PlayerStart);
 
 /**
  * 
@@ -38,6 +39,8 @@ public:
 	
 	UPROPERTY(BlueprintAssignable)
 	FOnLevelReload OnLevelReload;
+	
+	FOnGetPlayerStart OnGetPlayerStart;
 	
 private:
 	UPROPERTY()

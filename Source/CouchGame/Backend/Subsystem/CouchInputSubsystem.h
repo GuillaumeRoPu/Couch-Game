@@ -8,6 +8,7 @@
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnKeyboardInput);
 DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnGamepadInput);
+DECLARE_DYNAMIC_MULTICAST_DELEGATE(FOnMouseInput);
 
 /**
  * 
@@ -22,4 +23,6 @@ public:
 	FOnKeyboardInput OnKeyboardInput;
 	UPROPERTY(BlueprintAssignable)
 	FOnGamepadInput OnGamepadInput;
+	UPROPERTY(BlueprintAssignable)
+	FOnMouseInput OnMouseInput;
 };
