@@ -55,7 +55,8 @@ public:
 	
 	FVector GetRespawnLocation(int Id = 0);
 	
-	void ReloadLevel();
+	UFUNCTION()
+	void ReloadActors();
 
 protected:
 	// Called when the game starts or when spawned

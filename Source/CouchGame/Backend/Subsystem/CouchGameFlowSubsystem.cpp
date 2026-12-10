@@ -4,6 +4,7 @@
 #include "CouchGameFlowSubsystem.h"
 
 #include "Kismet/GameplayStatics.h"
+#include "GameFramework/ProtoGameMode.h"
 
 //Simple initialize at the beginning of a gameplay session, we set up every single pointers we want to keep and also set up base value for some variables
 void UCouchGameFlowSubsystem::Initialize(FSubsystemCollectionBase& Collection)
