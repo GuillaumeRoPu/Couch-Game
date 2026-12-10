@@ -45,7 +45,7 @@ public:
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Collision")
 	FMagnetShapeSettings CollisionSettings;
 
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Collision")
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Power")
 	FMagnetPowerSettings PowerSettings;
 	
 	
