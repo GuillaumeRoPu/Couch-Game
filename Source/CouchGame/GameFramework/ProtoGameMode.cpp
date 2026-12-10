@@ -135,10 +135,23 @@ void AProtoGameMode::FinishRestartPlayer(AController* NewPlayer, const FRotator&
 					Character->GetMesh()->SetSkeletalMesh(AvatarMesh);
 					Character->GetMesh()->SetCustomDepthStencilValue(100 + CouchPlayerIndex);
 					GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Cyan, TEXT("Found Chara"));
-					if (UAnimBlueprint* ABP = Avatar->LoadAnimationBlueprint())
+					if (TSubclassOf<UAnimInstance> ABP = Avatar->AnimationBlueprintLibrary)
 					{
 						GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Green, TEXT("Animation bp loaded"));
-						Character->GetMesh()->SetAnimInstanceClass(ABP->GeneratedClass);
+						Character->GetMesh()->SetAnimInstanceClass(ABP);
+					}
+					else
+					{
+						if (ABP)
+						{
+							GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Green, TEXT("Animation bp loaded"));
+							Character->GetMesh()->SetAnimInstanceClass(ABP);
+						}
+						else
+						{
+							GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, TEXT("I'm ABP and I didn't load bro"));
+							//Character->GetMesh()->SetAnimInstanceClass(nullptr);
+						}
 					}
 				}
 				if (UMagnetComponent* MagnetComponent = Character->GetComponentByClass<UMagnetComponent>())

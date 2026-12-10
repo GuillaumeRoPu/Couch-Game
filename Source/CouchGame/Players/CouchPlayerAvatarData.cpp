@@ -17,10 +17,10 @@ USkeletalMesh* UCouchPlayerAvatarData::LoadSkeletalMesh() const
 	return SkeletalMesh.LoadSynchronous();
 }
 
-UAnimBlueprint* UCouchPlayerAvatarData::LoadAnimationBlueprint() const
-{
-	return AnimationBlueprintLibrary.LoadSynchronous();
-}
+//UAnimBlueprint* UCouchPlayerAvatarData::LoadAnimationBlueprint() const
+//{
+//	return AnimationBlueprintLibrary.LoadSynchronous();
+//}
 
 UMaterialInterface* UCouchPlayerAvatarData::LoadDropShadowMaterial() const
 {
