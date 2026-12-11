@@ -66,6 +66,8 @@ protected:
 	
 	virtual void InitGame(const FString& MapName, const FString& Options, FString& ErrorMessage) override;
 	
+	virtual void FailedToRestartPlayer(AController* NewPlayer) override;
+	
 	//Called whenever the player has finished its restart
 	virtual void FinishRestartPlayer(AController* NewPlayer, const FRotator& StartRotation) override;
 	
@@ -86,6 +88,9 @@ private:
 	
 	UFUNCTION()
 	void OnGameFlowStateChanged(ECouchGameFlowState OldState, ECouchGameFlowState NewState);
+	
+	UFUNCTION()
+	void OnGetPlayerStart(APlayerStart* PlayerStart);
 	
 	//UFUNCTION()
 	//void OnCouchPlayerJoined(int32 CouchPlayerIndex, ECouchInputScheme Scheme, FCouchInputSchemeMapping SchemeMapping, FKey TriggerKey, int32 DeviceId, UCouchPlayerAvatarData* Avatar);

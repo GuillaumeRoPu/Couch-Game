@@ -17,7 +17,6 @@ AProtoCharacter::AProtoCharacter()
 void AProtoCharacter::BeginPlay()
 {
 	Super::BeginPlay();
-	
 }
 
 // Called every frame
@@ -96,4 +95,9 @@ int32 AProtoCharacter::GetCouchPlayerIndex() const
 bool AProtoCharacter::IsDeadOrMissingLife() const
 {
 	return !LifeComponent || LifeComponent->IsDead();
+}
+
+void AProtoCharacter::OnDestroy(AActor* DestroyedActor)
+{
+	GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Purple, TEXT("Got Destroyed"));
 }

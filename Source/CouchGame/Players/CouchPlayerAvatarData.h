@@ -30,7 +30,7 @@ public:
 	TSoftObjectPtr<USkeletalMesh> SkeletalMesh;
 	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Presentation", meta = (AssetBundles = "Game", ToolTip = "Animation Blueprint to make the skeletal mesh move"))
-	TSoftObjectPtr<UAnimBlueprint> AnimationBlueprintLibrary;
+	TSubclassOf<UAnimInstance> AnimationBlueprintLibrary;
 	
 	UPROPERTY(EditDefaultsOnly, BlueprintReadOnly, Category = "Presentation", meta = (ToolTip = "Material for the drop shadow of the avatar"))
 	TSoftObjectPtr<UMaterialInterface> DropShadowMaterial;
@@ -45,7 +45,7 @@ public:
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Collision")
 	FMagnetShapeSettings CollisionSettings;
 
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Collision")
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Power")
 	FMagnetPowerSettings PowerSettings;
 	
 	
@@ -58,8 +58,8 @@ public:
 	USkeletalMesh* LoadSkeletalMesh() const;
 	
 	// Loads the soft reference of the Animation BP for this player
-	UFUNCTION(BlueprintCallable, Category = "Avatar|Presentation")
-	UAnimBlueprint* LoadAnimationBlueprint() const;
+	//UFUNCTION(BlueprintCallable, Category = "Avatar|Presentation")
+	//UAnimBlueprint* LoadAnimationBlueprint() const;
 	
 	// Loads the soft reference of the Drop Shadow Material for this player
 	UFUNCTION(BlueprintCallable, Category = "Avatar|Presentation")
