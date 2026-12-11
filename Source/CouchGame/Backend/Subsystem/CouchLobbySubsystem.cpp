@@ -39,6 +39,13 @@ bool UCouchLobbySubsystem::TryClaimInputSource(ECouchInputScheme Scheme, const F
 	return true;
 }
 
+void UCouchLobbySubsystem::Initialize(FSubsystemCollectionBase& Collection)
+{
+	Collection.InitializeDependency<UCheckpointManagerSubsystem>();
+	Super::Initialize(Collection);
+	CheckpointManagerSubsystem = GetGameInstance()->GetSubsystem<UCheckpointManagerSubsystem>();
+}
+
 // Whenever a keyboard key is pressed that doesn't already belong to a claimed scheme, this is called to notify the system to try to claim the input to a player. If this keyboard scheme is already used, it doesn't claim anything since it's already used.
 bool UCouchLobbySubsystem::NotifyKeyboardSchemeInput(ECouchInputScheme Scheme, const FKey& Key, FInputDeviceId Device)
 {
@@ -208,7 +215,11 @@ void UCouchLobbySubsystem::ClaimPlayerIndex(int32 CouchPlayerIndex, ECouchInputS
 		else
 		{
 			APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), CouchPlayerIndex);
-			UGameplayStatics::GetGameMode(GetWorld())->RestartPlayer(PC);
+			
+			if (!CheckpointManagerSubsystem->AskToRespawnPlayer(UGameplayStatics::GetGameMode(GetWorld()), PC, CouchPlayerIndex))
+			{
+				UGameplayStatics::GetGameMode(GetWorld())->RestartPlayer(PC);
+			}
 		}
 	}
 	OnCouchPlayerJoined.Broadcast(CouchPlayerIndex, Scheme, SchemeMapping, Key, DeviceId, PlayerInfo.Avatar.Get());
