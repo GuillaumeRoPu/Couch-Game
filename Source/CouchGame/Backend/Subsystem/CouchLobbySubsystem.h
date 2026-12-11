@@ -3,6 +3,7 @@
 #pragma once
 
 #include "CoreMinimal.h"
+#include "CheckpointManagerSubsystem.h"
 #include "Backend/CouchDevSettings.h"
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "CouchLobbySubsystem.generated.h"
@@ -68,6 +69,12 @@ private:
 	TMap<int32, TWeakObjectPtr<ULocalPlayer>> PlayerIndexLocalPlayers;
 
 	TMap<int32, int32> GamepadDeviceToPlayerIndex;
+	
+	UPROPERTY(Transient)
+	UCheckpointManagerSubsystem* CheckpointManagerSubsystem;
+	
+protected:
+	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
 	
 public:
 	bool NotifyKeyboardSchemeInput(ECouchInputScheme Scheme, const FKey& Key, FInputDeviceId Device);
