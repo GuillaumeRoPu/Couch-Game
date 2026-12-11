@@ -6,6 +6,7 @@
 #include "ProtoGameHUD.h"
 #include "Backend/Subsystem/CouchLobbySubsystem.h"
 #include "Components/DecalComponent.h"
+#include "Kismet/GameplayStatics.h"
 #include "Kismet/KismetMaterialLibrary.h"
 #include "Players/ProtoPlayerState.h"
 #include "Players/ProtoPlayerController.h"
@@ -41,6 +42,12 @@ void AProtoGameMode::InitGame(const FString& MapName, const FString& Options, FS
 #endif
 }
 
+void AProtoGameMode::FailedToRestartPlayer(AController* NewPlayer)
+{
+	GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, FString::Printf(TEXT("Player %d FAILED RESTART"), Cast<APlayerController>(NewPlayer)->GetLocalPlayer()->GetControllerId()));
+	Super::FailedToRestartPlayer(NewPlayer);
+}
+
 void AProtoGameMode::HUDSpawned()
 {
 	bHUDAlreadySpawned = true;
@@ -56,6 +63,8 @@ void AProtoGameMode::BeginPlay()
 	
 	CheckpointManagerSubsystem = GetGameInstance()->GetSubsystem<UCheckpointManagerSubsystem>();
 	LobbySubsystem = GetGameInstance()->GetSubsystem<UCouchLobbySubsystem>();
+	
+	CheckpointManagerSubsystem->OnGetPlayerStart.AddDynamic(this, &AProtoGameMode::OnGetPlayerStart);
 	
 	if (UGameInstance* GameInstance = GetGameInstance())
 	{
@@ -128,9 +137,23 @@ void AProtoGameMode::FinishRestartPlayer(AController* NewPlayer, const FRotator&
 					Character->GetMesh()->SetSkeletalMesh(AvatarMesh);
 					Character->GetMesh()->SetCustomDepthStencilValue(100 + CouchPlayerIndex);
 					GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Cyan, TEXT("Found Chara"));
-					if (UAnimBlueprint* ABP = Avatar->LoadAnimationBlueprint())
+					if (TSubclassOf<UAnimInstance> ABP = Avatar->AnimationBlueprintLibrary)
 					{
-						Character->GetMesh()->SetAnimInstanceClass(ABP->GeneratedClass);
+						GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Green, TEXT("Animation bp loaded"));
+						Character->GetMesh()->SetAnimInstanceClass(ABP);
+					}
+					else
+					{
+						if (ABP)
+						{
+							GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Green, TEXT("Animation bp loaded"));
+							Character->GetMesh()->SetAnimInstanceClass(ABP);
+						}
+						else
+						{
+							GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Red, TEXT("I'm ABP and I didn't load bro"));
+							//Character->GetMesh()->SetAnimInstanceClass(nullptr);
+						}
 					}
 				}
 				if (UMagnetComponent* MagnetComponent = Character->GetComponentByClass<UMagnetComponent>())
@@ -158,6 +181,8 @@ void AProtoGameMode::RespawnPlayers()
 {
 	for (int i = 0; i < LobbySubsystem->GetJoinedPlayerCount(); i++)
 	{
+		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Black, TEXT("-------------------------"));
+		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Yellow, FString::Printf(TEXT("Started respawn for player %d"), i));
 		APlayerController* PC = LobbySubsystem->GetPlayerControllerForPlayerIndex(i);
 		if (PC)
 		{
@@ -166,10 +191,32 @@ void AProtoGameMode::RespawnPlayers()
 				PC->UnPossess();
 				DeadPawn->Destroy();
 			}
-	
+			GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Yellow, FString::Printf(TEXT("Starting restart with subsystem for player %d"), i));
 			if (!CheckpointManagerSubsystem->AskToRespawnPlayer(this, PC, i))
 			{
+				GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Yellow, FString::Printf(TEXT("Failed restart with subsystem for player %d"), i));
 				RestartPlayer(PC);
+			}
+
+			if (PC)
+			{
+				if (APawn* DeadPawn = PC->GetPawn())
+				{
+					
+				}
+				else
+				{
+					GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Orange, FString::Printf(TEXT("Player doesn't have a Pawn for player %d"), i));
+					if (GetDefaultPawnClassForController(PC) == nullptr)
+					{
+						GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Orange, FString::Printf(TEXT("Player %d doesn't have a base pawn 2nd Test"), i));
+					}
+					
+				}
+			}
+			else
+			{
+				GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Yellow, FString::Printf(TEXT("Creating player because of no PC for player %d"), i));
 			}
 		}
 	}
@@ -189,6 +236,29 @@ void AProtoGameMode::OnGameFlowStateChanged(ECouchGameFlowState OldState, ECouch
 	if (NewState == ECouchGameFlowState::Gameplay)
 	{
 		RespawnPlayers();
+	}
+	else if (NewState == ECouchGameFlowState::Lobby)
+	{
+		APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0);
+		if (APawn* DeadPawn = PC->GetPawn())
+		{
+			PC->UnPossess();
+			DeadPawn->Destroy();
+		}
+		CheckpointManagerSubsystem->AskToRespawnPlayer(this, PC, 0);
+		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Silver, TEXT("Yes I went there"));
+	}
+}
+
+void AProtoGameMode::OnGetPlayerStart(APlayerStart* PlayerStart)
+{
+	if (APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), 0))
+	{
+		if (APawn* Pawn = PC->GetPawn())
+		{
+			Pawn->SetActorLocation(PlayerStart->GetActorLocation());
+			GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Silver, TEXT("Yes I went here"));
+		}
 	}
 }
 

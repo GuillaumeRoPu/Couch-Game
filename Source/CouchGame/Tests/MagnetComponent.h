@@ -6,6 +6,8 @@
 #include "Components/SceneComponent.h"
 #include "MagnetComponent.generated.h"
 
+class UNiagaraSystem;
+
 UENUM(BlueprintType)
 enum class E_MagnetPowerType : uint8 {
      ATTRACT = 0 UMETA(DisplayName = "ATTRACT"),
@@ -27,6 +29,18 @@ enum class E_ForceDirection : uint8 {
 	FRONTWARD = 2  UMETA(DisplayName = "FRONTWARD"),
 	RIGHTWARD = 3 UMETA(DisplayName = "RIGHTWARD"),
 	UPWARD = 4 UMETA(DisplayName = "UPWARD"),
+};
+
+USTRUCT(BlueprintType)
+struct FParticleFX
+{
+	GENERATED_BODY()
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	TObjectPtr<UNiagaraSystem> ParticleSystem;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	FTransform FX_Transform;
 };
 
 USTRUCT(BlueprintType)
@@ -70,35 +84,41 @@ struct FMagnetPowerSettings
 {
 	GENERATED_BODY()
 
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Power")
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
 	E_MagnetPowerType PowerType = E_MagnetPowerType::REPULSE;
 	
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Power")
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
 	E_ForceDirection ForceDirection = E_ForceDirection::DEFAULT_UNCONTROLLED;
 	
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Power")
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
 	TArray<TSubclassOf<AActor>> TargetClasses;
 	
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Power", meta=(ClampMin = 0))
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, meta=(ClampMin = 0))
 	float PowerOnChara = 20.0f;
 	
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Power", meta=(ClampMin = 0))
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, meta=(ClampMin = 0))
 	float PowerOnObj = 20.0f;
 	
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Power")
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
 	bool isForceConstOnObj = false;
 	
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Power")
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
 	bool isForceConstOnChara = false;
 	
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Power")
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
 	bool Burst = false;
 	
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Power", meta=(ClampMin = 0, EditConditionHides, EditCondition="Burst == true"))
-	float Timer = 0.0f;
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, meta=(ClampMin = 0, EditConditionHides, EditCondition="Burst == true"))
+	float BurstTimer = 0.0f;
 	
-	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Power")
-	float Delay = 0.0f;
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, meta=(ClampMin = 0, EditConditionHides, EditCondition="Burst == true"))
+    float AnimationTimer = 0.0f;
+	
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, meta=(ClampMin = 0, EditConditionHides, EditCondition="Burst == true"))
+	float CooldownTimer = 0.0f;
+	
+	UPROPERTY(BlueprintReadWrite, EditAnywhere)
+	TArray<FParticleFX> FX_List;
 };
 
 DECLARE_DYNAMIC_MULTICAST_DELEGATE_SixParams(FOnBeginOverlap, UPrimitiveComponent*, OverlappedComp, AActor*, OtherActor,
@@ -128,20 +148,20 @@ public:
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Power")
 	FMagnetPowerSettings PowerSettings;
 	
-	UFUNCTION(BlueprintCallable, Category="Collision")
+	UFUNCTION(BlueprintCallable)
 	void ApplyCollisionSettings(const FMagnetShapeSettings& NewCollisionSettings);
 	
-	UFUNCTION(BlueprintCallable, Category="Collision")
+	UFUNCTION(BlueprintCallable)
 	void ApplyPowerSettings(const FMagnetPowerSettings& NewPowerSettings);
 	
 	// à passer en public :
-	UFUNCTION(BlueprintCallable, Category="Collision")
+	UFUNCTION(BlueprintCallable)
 	void RebuildCollisionShape();
 	
-	UPROPERTY(BlueprintAssignable, Category="Collision")
+	UPROPERTY(BlueprintAssignable)
 	FOnBeginOverlap BeginOverlap;
 	
-	UPROPERTY(BlueprintAssignable, Category="Collision")
+	UPROPERTY(BlueprintAssignable)
 	FOnEndOverlap EndOverlap;
 	
 	UFUNCTION(BlueprintCallable, Category="Power")

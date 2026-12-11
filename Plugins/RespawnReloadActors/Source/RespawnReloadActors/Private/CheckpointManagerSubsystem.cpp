@@ -39,7 +39,9 @@ bool UCheckpointManagerSubsystem::AskToRespawnPlayer(AGameModeBase* CurrentGameM
 	{
 		FVector RespawnLocation = CurrentCheckpoint->GetRespawnLocation(PlayerId);
 		PlayerStart->SetActorLocation(RespawnLocation);
-		CurrentGameMode->RestartPlayer(PlayerController);
+		CurrentGameMode->RestartPlayerAtTransform(PlayerController, PlayerStart->GetActorTransform());
+		GEngine->AddOnScreenDebugMessage(-1, 10.f, FColor::Purple, TEXT("Respawn Player / changed player start location"));
+		return true;
 	}
 	return false;
 }
@@ -50,7 +52,8 @@ void UCheckpointManagerSubsystem::TryToFindPlayerStart()
 	{
 		return;
 	}
-	
+	GEngine->AddOnScreenDebugMessage(-1, 10.f, FColor::Purple, TEXT("Finding Player Start"));
+
 	if (TActorIterator<ACustomPlayerStart> It(GetWorld()); It)
 	{
 		if (It)
@@ -63,6 +66,7 @@ void UCheckpointManagerSubsystem::TryToFindPlayerStart()
 				}
 			}
 			PlayerStart = *It;
+			OnGetPlayerStart.Broadcast(PlayerStart);
 			return;
 		}
 	}
@@ -78,15 +82,16 @@ void UCheckpointManagerSubsystem::TryToFindPlayerStart()
 	FRotator Rotation(0.0f, 0.0f, 0.0f);
 	FActorSpawnParameters SpawnInfo;
 	PlayerStart = GetWorld()->SpawnActor<ACustomPlayerStart>(PlayerStartLocation, Rotation, SpawnInfo);
+	OnGetPlayerStart.Broadcast(PlayerStart);
 }
 
 bool UCheckpointManagerSubsystem::AskToReloadLevel()
 {
 	OnLevelReload.Broadcast();
-	if (CurrentCheckpoint != nullptr)
-	{
-		CurrentCheckpoint->ReloadActors();
-		return true;
-	}
-	return false;
+	//if (CurrentCheckpoint != nullptr)
+	//{
+	//	CurrentCheckpoint->ReloadActors();
+	//	return true;
+	//}
+	return true;
 }

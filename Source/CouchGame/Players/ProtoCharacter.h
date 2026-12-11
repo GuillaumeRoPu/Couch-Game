@@ -54,4 +54,7 @@ public:
 	
 private:
 	bool IsDeadOrMissingLife() const;
+	
+	UFUNCTION()
+	void OnDestroy(AActor* DestroyedActor);
 };
