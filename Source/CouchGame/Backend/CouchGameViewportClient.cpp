@@ -25,6 +25,10 @@ bool UCouchGameViewportClient::InputKey(const FInputKeyEventArgs& EventArgs)
 	{
 		InputSubsystem->OnGamepadInput.Broadcast();
 	}
+	if (EventArgs.Key.IsMouseButton())
+	{
+		InputSubsystem->OnMouseInput.Broadcast();
+	}
 	EnsureSchemeKeysBuilt();
 	if (RouteKeyboardInput(EventArgs)) return true;
 	if (EventArgs.Key.IsGamepadKey() && !EventArgs.Key.IsButtonAxis() && RouteGamepadInput(EventArgs, true)) return true;
