@@ -61,6 +61,8 @@ public:
 	UFUNCTION(BlueprintCallable, Category = "Couch|HUD")
 	void HUDSpawned();
 	
+	bool AskToRespawnPlayer(AGameModeBase* CurrentGameMode, APlayerController* PlayerController, int PlayerId);
+	
 protected:
 	virtual void BeginPlay() override;
 	
@@ -82,6 +84,9 @@ private:
 	
 	UPROPERTY(Transient)
 	UCouchLobbySubsystem* LobbySubsystem;
+	
+	UPROPERTY(Transient)
+	UCouchGameFlowSubsystem* GameFlowSubsystem;
 	
 	UPROPERTY()
 	TArray<FTimerHandle> DeathTimerHandles;

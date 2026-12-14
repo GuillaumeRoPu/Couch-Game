@@ -53,13 +53,43 @@ void AProtoGameMode::HUDSpawned()
 	bHUDAlreadySpawned = true;
 }
 
+bool AProtoGameMode::AskToRespawnPlayer(AGameModeBase* CurrentGameMode, APlayerController* PlayerController, int PlayerId)
+{
+	if (GameFlowSubsystem)
+	{
+		switch (GameFlowSubsystem->GetCurrentState())
+		{
+		case ECouchGameFlowState::Lobby:
+			if (CheckpointManagerSubsystem->AskToRespawnPlayerLobby(CurrentGameMode, PlayerController, PlayerId))
+			{
+				return true;
+			}
+			break;
+		default:
+			if (CheckpointManagerSubsystem->AskToRespawnPlayer(CurrentGameMode, PlayerController, PlayerId))
+			{
+				return true;
+			}
+			break;
+		}
+	}
+	
+	if (PlayerController)
+	{
+		UGameplayStatics::GetGameMode(GetWorld())->RestartPlayer(PlayerController);
+		return true;
+	}
+	
+	return false;
+}
+
 void AProtoGameMode::BeginPlay()
 {
 	Super::BeginPlay();
 	
-	UCouchGameFlowSubsystem* Gameflow = GetGameInstance()->GetSubsystem<UCouchGameFlowSubsystem>();
-	Gameflow->OnGameModeBeginPlay(this);
-	Gameflow->OnGameFlowStateChanged.AddDynamic(this, &AProtoGameMode::OnGameFlowStateChanged);
+	GameFlowSubsystem = GetGameInstance()->GetSubsystem<UCouchGameFlowSubsystem>();
+	GameFlowSubsystem->OnGameModeBeginPlay(this);
+	GameFlowSubsystem->OnGameFlowStateChanged.AddDynamic(this, &AProtoGameMode::OnGameFlowStateChanged);
 	
 	CheckpointManagerSubsystem = GetGameInstance()->GetSubsystem<UCheckpointManagerSubsystem>();
 	LobbySubsystem = GetGameInstance()->GetSubsystem<UCouchLobbySubsystem>();
@@ -192,11 +222,7 @@ void AProtoGameMode::RespawnPlayers()
 				DeadPawn->Destroy();
 			}
 			GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Yellow, FString::Printf(TEXT("Starting restart with subsystem for player %d"), i));
-			if (!CheckpointManagerSubsystem->AskToRespawnPlayer(this, PC, i))
-			{
-				GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Yellow, FString::Printf(TEXT("Failed restart with subsystem for player %d"), i));
-				RestartPlayer(PC);
-			}
+			AskToRespawnPlayer(this, PC, i);
 
 			if (PC)
 			{
@@ -245,8 +271,19 @@ void AProtoGameMode::OnGameFlowStateChanged(ECouchGameFlowState OldState, ECouch
 			PC->UnPossess();
 			DeadPawn->Destroy();
 		}
-		CheckpointManagerSubsystem->AskToRespawnPlayer(this, PC, 0);
+		AskToRespawnPlayer(this, PC, 0);
 		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Silver, TEXT("Yes I went there"));
+		PC = UGameplayStatics::GetPlayerController(GetWorld(), 1);
+		if (PC)
+		{
+			if (APawn* DeadPawn = PC->GetPawn())
+			{
+				PC->UnPossess();
+				DeadPawn->Destroy();
+			}
+			AskToRespawnPlayer(this, PC, 0);
+			GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Silver, TEXT("Yes I went there"));
+		}
 	}
 }
 

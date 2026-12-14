@@ -17,9 +17,10 @@ ABaseCheckpoint::ABaseCheckpoint()
 	BoxComponent->SetupAttachment(BaseComponent);
 }
 
-FVector ABaseCheckpoint::GetRespawnLocation(int Id)
+FTransform ABaseCheckpoint::GetRespawnTransform(int Id)
 {
 	Id = FMath::Clamp(Id, 0, RespawnPoints.Num() - 1);
+	GEngine->AddOnScreenDebugMessage(-1, 10.f, FColor::Orange, FString::Printf(TEXT("CHECK ID : %d"), Id));
 	ARespawnPoint* ResPoint = nullptr;
 	switch (CurrentCheckpointType)
 	{
@@ -27,31 +28,31 @@ FVector ABaseCheckpoint::GetRespawnLocation(int Id)
 		ResPoint = RespawnPoints[0];
 		if (ResPoint)
 		{
-			return ResPoint->GetActorLocation();
+			return ResPoint->GetActorTransform();
 		}
 		break;
 	case ECheckpointType::Multiple:
 		ResPoint = RespawnPoints[Id];
 		if (ResPoint)
 		{
-			return ResPoint->GetActorLocation();
+			return ResPoint->GetActorTransform();
 		}
 		ResPoint = RespawnPoints[0];
 		if (ResPoint)
 		{
-			return ResPoint->GetActorLocation();
+			return ResPoint->GetActorTransform();
 		}
 		break;
 	case ECheckpointType::Random:
 		ResPoint = RespawnPoints[FMath::RandRange(0, RespawnPoints.Num() - 1)];
 		if (ResPoint)
 		{
-			return ResPoint->GetActorLocation();
+			return ResPoint->GetActorTransform();
 		}
 		break;
 	}
 	GEngine->AddOnScreenDebugMessage(-1, 10.f, FColor::Blue, TEXT("Didn't put any RespawnPoints inside the Checkpoint"));
-	return(GetActorLocation());
+	return(GetActorTransform());
 }
 
 void ABaseCheckpoint::ReloadActors()
@@ -78,6 +79,10 @@ void ABaseCheckpoint::BeginPlay()
 	if (BaseCheckpoint)
 	{
 		CheckpointSubsystem->RegisterCheckpointAsBase(this);
+	}
+	if (LobbyCheckpoint)
+	{
+		CheckpointSubsystem->RegisterLobbyCheckpoint(this);
 	}
 }
 
