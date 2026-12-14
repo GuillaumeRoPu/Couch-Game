@@ -7,6 +7,7 @@
 #include "MagnetComponent.generated.h"
 
 class UNiagaraSystem;
+class UNiagaraComponent;
 
 UENUM(BlueprintType)
 enum class E_MagnetPowerType : uint8 {
@@ -36,11 +37,41 @@ struct FParticleFX
 {
 	GENERATED_BODY()
 	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
-	TObjectPtr<UNiagaraSystem> ParticleSystem;
-	
-	UPROPERTY(EditAnywhere, BlueprintReadWrite)
+	UPROPERTY(EditAnywhere)
 	FTransform FX_Transform;
+	
+	UPROPERTY(EditAnywhere)
+	bool canChangeState;
+	
+	UPROPERTY(EditAnywhere, meta=(EditConditionHides, EditCondition="canChangeState && modifyFXMaterial"))
+	FLinearColor FX_ColorAttract;
+	
+	UPROPERTY(EditAnywhere)
+	TObjectPtr<UNiagaraSystem> ParticleSystem;
+
+	UPROPERTY(EditAnywhere)
+	bool AutoActivate;
+	
+	UPROPERTY(EditAnywhere)
+	float LifeTime;
+	
+	UPROPERTY(EditAnywhere)
+	float SpawnRate;
+	
+	UPROPERTY(EditAnywhere)
+	float Velocity;
+	
+	UPROPERTY(EditAnywhere)
+	float Radius;
+	
+	UPROPERTY(EditAnywhere)
+	bool modifyFXMaterial = false;
+	
+	UPROPERTY(EditAnywhere, meta=(EditConditionHides, EditCondition="modifyFXMaterial"))
+	TObjectPtr<UMaterial> FX_MaterialUsed;
+	
+	UPROPERTY(EditAnywhere, meta=(EditConditionHides, EditCondition="modifyFXMaterial"))
+	FLinearColor FX_MaterialColor;
 };
 
 USTRUCT(BlueprintType)
@@ -148,13 +179,16 @@ public:
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category="Power")
 	FMagnetPowerSettings PowerSettings;
 	
+	
+	
+	
 	UFUNCTION(BlueprintCallable)
 	void ApplyCollisionSettings(const FMagnetShapeSettings& NewCollisionSettings);
 	
 	UFUNCTION(BlueprintCallable)
 	void ApplyPowerSettings(const FMagnetPowerSettings& NewPowerSettings);
 	
-	// à passer en public :
+	
 	UFUNCTION(BlueprintCallable)
 	void RebuildCollisionShape();
 	
@@ -163,6 +197,20 @@ public:
 	
 	UPROPERTY(BlueprintAssignable)
 	FOnEndOverlap EndOverlap;
+	
+	
+	
+	UPROPERTY(BlueprintReadOnly, Category="Power")
+	TArray<TObjectPtr<UNiagaraComponent>> FXComponents;
+
+	UFUNCTION(BlueprintCallable, Category="Power")
+	void RebuildFX();
+	
+	UFUNCTION(BlueprintCallable, Category="Power")
+	void ActivateAllFX();
+	
+	UFUNCTION(BlueprintCallable, Category="Power")
+	void DeactivateAllFX();
 	
 	UFUNCTION(BlueprintCallable, Category="Power")
 	FVector SetForceDirection(FVector MovingObjLoc, FTransform center, float force);
@@ -191,5 +239,5 @@ private:
 	UClass* GetWantedShapeClass() const;
 	void ApplyShapeParameters();
 	void DestroyShape();
-	
+	void DestroyAllFX();
 };

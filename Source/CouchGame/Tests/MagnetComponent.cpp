@@ -6,7 +6,9 @@
 #include "TrapezoidBoxComponent.h"
 #include "Components/BoxComponent.h"
 #include "Components/SphereComponent.h"
-#include "Engine/GameEngine.h"
+#include "NiagaraComponent.h"
+#include "NiagaraSystem.h"
+
 
 // Sets default values for this component's properties
 UMagnetComponent::UMagnetComponent()
@@ -295,23 +297,6 @@ void UMagnetComponent::ApplyShapeParameters()
     }
 }
 
-void UMagnetComponent::OnComponentDestroyed(bool bDestroyingHierarchy)
-{
-    DestroyShape();
-    Super::OnComponentDestroyed(bDestroyingHierarchy);
-}
-
-void UMagnetComponent::ApplyCollisionSettings(const FMagnetShapeSettings& NewCollisionSettings)
-{
-	CollisionSettings = NewCollisionSettings;
-	RebuildCollisionShape();
-}
-
-void UMagnetComponent::ApplyPowerSettings(const FMagnetPowerSettings& NewPowerSettings)
-{
-	PowerSettings = NewPowerSettings;
-}
-
 void UMagnetComponent::OnShapeBeginOverlap(UPrimitiveComponent* OverlappedComp, AActor* OtherActor,
 	UPrimitiveComponent* OtherComp, int32 OtherBodyIndex, bool bFromSweep, const FHitResult& SweepResult)
 {
@@ -326,10 +311,172 @@ void UMagnetComponent::OnShapeEndOverlap(UPrimitiveComponent* OverlappedComp, AA
 	EndOverlap.Broadcast(OverlappedComp, OtherActor, OtherComp, OtherBodyIndex);
 }
 
+
+void UMagnetComponent::RebuildFX()
+{
+	AActor* Owner = GetOwner();
+	if (!Owner) return;
+
+	const TArray<FParticleFX>& FXList = PowerSettings.FX_List;
+
+	// Nettoie les références invalides (composant supprimé à la main dans l'éditeur, etc.)
+	FXComponents.RemoveAll([](const UNiagaraComponent* FX){return FX == nullptr;});
+
+	// Trop de composants : on supprime ceux en trop
+	while (FXComponents.Num() > FXList.Num())
+	{
+		UNiagaraComponent* Last = FXComponents.Pop();
+		Owner->RemoveInstanceComponent(Last);
+		Last->DestroyComponent();
+	}
+
+	// Pas assez de composants : on en crée
+	while (FXComponents.Num() < FXList.Num())
+	{
+		const FName Name = MakeUniqueObjectName(Owner, UNiagaraComponent::StaticClass(), TEXT("MagnetFX"));
+		UNiagaraComponent* NewFX = NewObject<UNiagaraComponent>(Owner, UNiagaraComponent::StaticClass(), Name, RF_Transactional);
+		NewFX->CreationMethod = EComponentCreationMethod::Instance;
+		NewFX->bAutoActivate = false;
+		Owner->AddInstanceComponent(NewFX);
+		NewFX->SetupAttachment(this);
+		NewFX->RegisterComponent();
+
+		FXComponents.Add(NewFX);
+	}
+
+	// Applique les paramètres de chaque entrée de la liste
+	for (int i = 0; i < FXList.Num(); ++i)
+	{
+		UNiagaraComponent* FX = FXComponents[i];
+		const FParticleFX& Data = FXList[i];
+		
+		float vel = Data.Velocity;
+		switch (PowerSettings.PowerType)
+		{
+		case E_MagnetPowerType::REPULSE:
+			FX->SetRelativeTransform(Data.FX_Transform);
+			break;
+			
+		case E_MagnetPowerType::ATTRACT:
+			FVector emPos = Data.FX_Transform.GetLocation();
+			FVector dir = Data.FX_Transform.GetRotation().GetForwardVector();
+			float speed = Data.Velocity;
+			float time = Data.LifeTime;
+			
+			FVector StartPos = emPos;
+			FVector Velocity = dir * speed;
+			FVector FinishPos = StartPos + Velocity * time;
+			
+			vel = -vel;
+			FX->SetRelativeLocation(FinishPos);
+			break;
+		}
+		FX->SetAsset(Data.ParticleSystem);
+		
+		FX->SetAutoActivate(Data.AutoActivate);
+		FX->SetVariableFloat("LifeTime", Data.LifeTime);
+		FX->SetVariableFloat("Radius", Data.Radius);
+		FX->SetVariableFloat("Velocity", vel);
+		FX->SetVariableFloat("SpawnRate", Data.SpawnRate);
+		
+		if (Data.modifyFXMaterial && Data.FX_MaterialUsed)
+		{
+			UMaterialInstanceDynamic* MatInstance = UMaterialInstanceDynamic::Create(Data.FX_MaterialUsed, this);
+			if (PowerSettings.PowerType == E_MagnetPowerType::REPULSE)
+			{
+				MatInstance->SetVectorParameterValue("Color", Data.FX_MaterialColor);
+				FX->SetVariableMaterial("Material", MatInstance);
+			}
+			else
+			{
+				MatInstance->SetVectorParameterValue("Color", Data.FX_ColorAttract);
+				FX->SetVariableMaterial("Material", MatInstance);
+			}
+		}
+		
+	}
+}
+
+void UMagnetComponent::ActivateAllFX()
+{
+	TArray<UNiagaraComponent*> Result;
+	for (USceneComponent* Child : GetAttachChildren())
+	{
+		if (UNiagaraComponent* FX = Cast<UNiagaraComponent>(Child))
+		{
+			Result.Add(FX);
+		}
+	}
+	
+	for (UNiagaraComponent* FX : Result)
+	{
+		if (FX && FX->GetAsset())
+		{
+			FX->Activate(true);
+		}
+	}
+}
+
+void UMagnetComponent::DeactivateAllFX()
+{
+	TArray<UNiagaraComponent*> Result;
+	for (USceneComponent* Child : GetAttachChildren())
+	{
+		if (UNiagaraComponent* FX = Cast<UNiagaraComponent>(Child))
+		{
+			Result.Add(FX);
+		}
+	}
+	
+	for (UNiagaraComponent* FX : Result)
+	{
+		if (FX && FX->GetAsset())
+		{
+			FX->Deactivate();
+		}
+	}
+}
+
+void UMagnetComponent::DestroyAllFX()
+{
+	AActor* Owner = GetOwner();
+	for (UNiagaraComponent* FX : FXComponents)
+	{
+		if (!FX) continue;
+		if (Owner)
+		{
+			Owner->RemoveInstanceComponent(FX);
+		}
+		FX->DestroyComponent();
+	}
+	FXComponents.Reset();
+}
+
+
+void UMagnetComponent::ApplyCollisionSettings(const FMagnetShapeSettings& NewCollisionSettings)
+{
+	CollisionSettings = NewCollisionSettings;
+	RebuildCollisionShape();
+}
+
+void UMagnetComponent::ApplyPowerSettings(const FMagnetPowerSettings& NewPowerSettings)
+{
+	PowerSettings = NewPowerSettings;
+	RebuildFX();
+}
+
+void UMagnetComponent::OnComponentDestroyed(bool bDestroyingHierarchy)
+{
+	DestroyShape();
+	DestroyAllFX();
+	Super::OnComponentDestroyed(bDestroyingHierarchy);
+}
+
 #if WITH_EDITOR
 void UMagnetComponent::PostEditChangeProperty(FPropertyChangedEvent& E)
 {
-    Super::PostEditChangeProperty(E);
-    RebuildCollisionShape();   // l'enum ou une dimension a changé
+	Super::PostEditChangeProperty(E);
+	RebuildCollisionShape();   // l'enum ou une dimension a changé
+	RebuildFX();
 }
 #endif
