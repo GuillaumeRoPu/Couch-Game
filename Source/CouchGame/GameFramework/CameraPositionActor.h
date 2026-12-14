@@ -28,6 +28,9 @@ struct COUCHGAME_API FCameraPositionData
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Config, Category = "Couch|Camera")
 	TEnumAsByte<ECameraTransitionType> TransitionType = Instantaneous;
 	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Couch|Camera", meta = (ClampMin = 1.f, ClampMax = 180.f))
+	float FOV;
+	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Config, Category = "Couch|Camera",  meta = (EditConditionHides, EditCondition = "TransitionType == LinearInterpolation || TransitionType == CurveInterpolation"))
 	float TransitionTime = 1.f;
 	
