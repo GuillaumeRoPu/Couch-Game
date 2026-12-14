@@ -281,7 +281,7 @@ void AProtoGameMode::OnGameFlowStateChanged(ECouchGameFlowState OldState, ECouch
 				PC->UnPossess();
 				DeadPawn->Destroy();
 			}
-			AskToRespawnPlayer(this, PC, 0);
+			AskToRespawnPlayer(this, PC, 1);
 			GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Silver, TEXT("Yes I went there"));
 		}
 	}
