@@ -241,21 +241,19 @@ void UMagnetComponent::RebuildCollisionShape()
     AActor* Owner = GetOwner();
     UClass* Wanted = GetWantedShapeClass();
     if (!Owner || !Wanted) return;
-
-    // Le type a changé : on supprime l'ancienne shape
+	
     if (CollisionShape && CollisionShape->GetClass() != Wanted)
     {
         DestroyShape();
     }
-
-    // Création seulement si elle n'existe pas déjà
+	
     if (!CollisionShape)
     {
         const FName Name = MakeUniqueObjectName(Owner, Wanted, TEXT("MagnetShape"));
         UShapeComponent* NewShape = NewObject<UShapeComponent>(Owner, Wanted, Name, RF_Transactional);
         NewShape->CreationMethod = EComponentCreationMethod::Instance;
-        Owner->AddInstanceComponent(NewShape);   // visible dans la hiérarchie
-        NewShape->SetupAttachment(this);         // ou Owner->GetRootComponent()
+        Owner->AddInstanceComponent(NewShape);
+        NewShape->SetupAttachment(this);
         NewShape->RegisterComponent();
     	NewShape->IgnoreActorWhenMoving(Owner, true);
         NewShape->SetHiddenInGame(CollisionSettings.isHiddenInGame);
@@ -265,8 +263,7 @@ void UMagnetComponent::RebuildCollisionShape()
     	
         CollisionShape = NewShape;
     }
-
-    // AddUnique : les delegates dynamiques sont sérialisés, on évite les doublons
+	
     CollisionShape->OnComponentBeginOverlap.AddUniqueDynamic(this, &UMagnetComponent::OnShapeBeginOverlap);
     CollisionShape->OnComponentEndOverlap.AddUniqueDynamic(this, &UMagnetComponent::OnShapeEndOverlap);
 
@@ -318,19 +315,16 @@ void UMagnetComponent::RebuildFX()
 	if (!Owner) return;
 
 	const TArray<FParticleFX>& FXList = PowerSettings.FX_List;
-
-	// Nettoie les références invalides (composant supprimé à la main dans l'éditeur, etc.)
+	
 	FXComponents.RemoveAll([](const UNiagaraComponent* FX){return FX == nullptr;});
-
-	// Trop de composants : on supprime ceux en trop
+	
 	while (FXComponents.Num() > FXList.Num())
 	{
 		UNiagaraComponent* Last = FXComponents.Pop();
 		Owner->RemoveInstanceComponent(Last);
 		Last->DestroyComponent();
 	}
-
-	// Pas assez de composants : on en crée
+	
 	while (FXComponents.Num() < FXList.Num())
 	{
 		const FName Name = MakeUniqueObjectName(Owner, UNiagaraComponent::StaticClass(), TEXT("MagnetFX"));
@@ -343,8 +337,7 @@ void UMagnetComponent::RebuildFX()
 
 		FXComponents.Add(NewFX);
 	}
-
-	// Applique les paramètres de chaque entrée de la liste
+	
 	for (int i = 0; i < FXList.Num(); ++i)
 	{
 		UNiagaraComponent* FX = FXComponents[i];
@@ -382,14 +375,14 @@ void UMagnetComponent::RebuildFX()
 		if (Data.modifyFXMaterial && Data.FX_MaterialUsed)
 		{
 			UMaterialInstanceDynamic* MatInstance = UMaterialInstanceDynamic::Create(Data.FX_MaterialUsed, this);
-			if (PowerSettings.PowerType == E_MagnetPowerType::REPULSE)
+			if (Data.canChangeState && PowerSettings.PowerType == E_MagnetPowerType::ATTRACT)
 			{
-				MatInstance->SetVectorParameterValue("Color", Data.FX_MaterialColor);
+				MatInstance->SetVectorParameterValue("Color", Data.FX_ColorChanged);
 				FX->SetVariableMaterial("Material", MatInstance);
 			}
 			else
 			{
-				MatInstance->SetVectorParameterValue("Color", Data.FX_ColorAttract);
+				MatInstance->SetVectorParameterValue("Color", Data.FX_MaterialColor);
 				FX->SetVariableMaterial("Material", MatInstance);
 			}
 		}

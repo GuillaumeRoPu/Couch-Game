@@ -41,28 +41,22 @@ struct FParticleFX
 	FTransform FX_Transform;
 	
 	UPROPERTY(EditAnywhere)
-	bool canChangeState;
-	
-	UPROPERTY(EditAnywhere, meta=(EditConditionHides, EditCondition="canChangeState && modifyFXMaterial"))
-	FLinearColor FX_ColorAttract;
-	
-	UPROPERTY(EditAnywhere)
 	TObjectPtr<UNiagaraSystem> ParticleSystem;
 
 	UPROPERTY(EditAnywhere)
-	bool AutoActivate;
+	bool AutoActivate = false;
 	
 	UPROPERTY(EditAnywhere)
-	float LifeTime;
+	float LifeTime = 1;
 	
 	UPROPERTY(EditAnywhere)
-	float SpawnRate;
+	float SpawnRate = 5;
 	
 	UPROPERTY(EditAnywhere)
-	float Velocity;
+	float Velocity = 500;
 	
 	UPROPERTY(EditAnywhere)
-	float Radius;
+	float Radius = 500;
 	
 	UPROPERTY(EditAnywhere)
 	bool modifyFXMaterial = false;
@@ -71,7 +65,13 @@ struct FParticleFX
 	TObjectPtr<UMaterial> FX_MaterialUsed;
 	
 	UPROPERTY(EditAnywhere, meta=(EditConditionHides, EditCondition="modifyFXMaterial"))
-	FLinearColor FX_MaterialColor;
+	FLinearColor FX_MaterialColor = FLinearColor::White;
+	
+	UPROPERTY(EditAnywhere, meta=(EditConditionHides, EditCondition="modifyFXMaterial"))
+	bool canChangeState = false;
+	
+	UPROPERTY(EditAnywhere, meta=(EditConditionHides, EditCondition="canChangeState && modifyFXMaterial"))
+	FLinearColor FX_ColorChanged = FLinearColor::White;
 };
 
 USTRUCT(BlueprintType)
