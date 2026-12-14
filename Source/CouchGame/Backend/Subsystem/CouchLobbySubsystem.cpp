@@ -4,6 +4,7 @@
 #include "CouchLobbySubsystem.h"
 
 #include "CheckpointManagerSubsystem.h"
+#include "CouchGameFlowSubsystem.h"
 #include "EnhancedInputSubsystems.h"
 #include "GameFramework/GameModeBase.h"
 #include "Kismet/GameplayStatics.h"
@@ -132,6 +133,16 @@ void UCouchLobbySubsystem::ApplyInputMappingForPlayerIndex(int32 CouchPlayerInde
 	}
 }
 
+void UCouchLobbySubsystem::TryGetGameFlowSubsystem()
+{
+	if (GameFlowSubsystem)
+	{
+		return;
+	}
+	
+	GameFlowSubsystem = GetGameInstance()->GetSubsystem<UCouchGameFlowSubsystem>();
+}
+
 //Gives you the player controller whenever you give a player index (PlayerIndexLocalPlayers stocks every LocalPlayer with a key being their index)
 APlayerController* UCouchLobbySubsystem::GetPlayerControllerForPlayerIndex(int32 CouchPlayerIndex) const
 {
@@ -149,6 +160,37 @@ UCouchPlayerAvatarData* UCouchLobbySubsystem::GetAvatarForPlayerIndex(int32 Couc
 {
 	const FCouchPlayerInfo* PlayerInfo = JoinedPlayers.Find(CouchPlayerIndex);
 	return PlayerInfo ? PlayerInfo->Avatar.Get() : nullptr;
+}
+
+bool UCouchLobbySubsystem::AskToRespawnPlayer(AGameModeBase* CurrentGameMode, APlayerController* PlayerController, int PlayerId)
+{
+	TryGetGameFlowSubsystem();
+	if (GameFlowSubsystem)
+	{
+		switch (GameFlowSubsystem->GetCurrentState())
+		{
+		case ECouchGameFlowState::Lobby:
+			if (CheckpointManagerSubsystem->AskToRespawnPlayerLobby(CurrentGameMode, PlayerController, PlayerId))
+			{
+				return true;
+			}
+			break;
+		default:
+			if (CheckpointManagerSubsystem->AskToRespawnPlayer(CurrentGameMode, PlayerController, PlayerId))
+			{
+				return true;
+			}
+			break;
+		}
+	}
+	
+	if (PlayerController)
+	{
+		UGameplayStatics::GetGameMode(GetWorld())->RestartPlayer(PlayerController);
+		return true;
+	}
+	
+	return false;
 }
 
 //Opens joining the lobby for players
@@ -212,15 +254,14 @@ void UCouchLobbySubsystem::ClaimPlayerIndex(int32 CouchPlayerIndex, ECouchInputS
 		{
 			UGameplayStatics::CreatePlayer(GetWorld(), CouchPlayerIndex, true);
 		}
-		else
+		
+		APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), CouchPlayerIndex);
+		if (APawn* DeadPawn = PC->GetPawn())
 		{
-			APlayerController* PC = UGameplayStatics::GetPlayerController(GetWorld(), CouchPlayerIndex);
-			
-			if (!CheckpointManagerSubsystem->AskToRespawnPlayer(UGameplayStatics::GetGameMode(GetWorld()), PC, CouchPlayerIndex))
-			{
-				UGameplayStatics::GetGameMode(GetWorld())->RestartPlayer(PC);
-			}
+			PC->UnPossess();
+			DeadPawn->Destroy();
 		}
+		AskToRespawnPlayer(UGameplayStatics::GetGameMode(GetWorld()), PC, CouchPlayerIndex);
 	}
 	OnCouchPlayerJoined.Broadcast(CouchPlayerIndex, Scheme, SchemeMapping, Key, DeviceId, PlayerInfo.Avatar.Get());
 }

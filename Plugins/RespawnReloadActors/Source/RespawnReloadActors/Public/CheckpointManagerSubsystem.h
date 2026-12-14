@@ -26,7 +26,11 @@ public:
 	
 	void RegisterCheckpointAsBase(ABaseCheckpoint* Checkpoint);
 	
+	bool RegisterLobbyCheckpoint(ABaseCheckpoint* Checkpoint);
+	
 	bool AskToRespawnPlayer(AGameModeBase* CurrentGameMode, APlayerController* PlayerController, int PlayerId);
+	
+	bool AskToRespawnPlayerLobby(AGameModeBase* CurrentGameMode, APlayerController* PlayerController, int PlayerId);
 	
 	bool AskToReloadLevel();
 	
@@ -50,4 +54,7 @@ private:
 	
 	UPROPERTY()
 	TObjectPtr<ABaseCheckpoint> CurrentCheckpoint;
+	
+	UPROPERTY()
+	TObjectPtr<ABaseCheckpoint> LobbyCheckpoint;
 };

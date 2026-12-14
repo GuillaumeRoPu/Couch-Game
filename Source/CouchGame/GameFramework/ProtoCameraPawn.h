@@ -136,7 +136,9 @@ private:
 	void ContinueTransition();
 	
 	float TransitionStart;
+	float BaseFOV;
 	FVector BaseLocation;
 	FRotator BaseRotation;
 	FRotator SavedSpringArmRotation;
+	float SavedFOV;
 };

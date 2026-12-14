@@ -8,6 +8,7 @@
 #include "Subsystems/GameInstanceSubsystem.h"
 #include "CouchLobbySubsystem.generated.h"
 
+class UCouchGameFlowSubsystem;
 // Player Info for the entire game, if you need to stock info about a player that needs to stay in every level, it is done here
 USTRUCT(BlueprintType)
 struct COUCHGAME_API FCouchPlayerInfo
@@ -64,6 +65,8 @@ private:
 	bool TryClaimInputSource(ECouchInputScheme Scheme, const FKey& Key, int32 DeviceId, int32& OutCouchPlayerIndex);
 	
 	void ApplyInputMappingForPlayerIndex(int32 CouchPlayerIndex, ULocalPlayer* LocalPlayer);
+	
+	void TryGetGameFlowSubsystem();
 
 	UPROPERTY(Transient)
 	TMap<int32, TWeakObjectPtr<ULocalPlayer>> PlayerIndexLocalPlayers;
@@ -72,6 +75,9 @@ private:
 	
 	UPROPERTY(Transient)
 	UCheckpointManagerSubsystem* CheckpointManagerSubsystem;
+	
+	UPROPERTY(Transient)
+	UCouchGameFlowSubsystem* GameFlowSubsystem;
 	
 protected:
 	virtual void Initialize(FSubsystemCollectionBase& Collection) override;
@@ -112,6 +118,8 @@ public:
 	bool NotifyGamepadInput(const FKey& Key, FInputDeviceId Device);
 	APlayerController* GetPlayerControllerForGamepadDevice(int32 DeviceId) const;
 	UCouchPlayerAvatarData* GetAvatarForPlayerIndex(int32 CouchPlayerIndex) const;
+	
+	bool AskToRespawnPlayer(AGameModeBase* CurrentGameMode, APlayerController* PlayerController, int PlayerId);
 	
 #if WITH_EDITOR
 	bool EnsurePIEPlayers();

@@ -47,13 +47,16 @@ public:
 	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Checkpoint Settings", meta = (Tooltip = "Whether this checkpoint is the base checkpoint or not"))
 	bool BaseCheckpoint;
 	
+	UPROPERTY(BlueprintReadWrite, EditAnywhere, Category = "Checkpoint Settings", meta = (Tooltip = "Whether this checkpoint is the checkpoint used in the lobby"))
+	bool LobbyCheckpoint;
+	
 	UPROPERTY(VisibleAnywhere, BlueprintReadOnly, Category = "Checkpoint", meta = (ToolTip = "Root of the checkpoint"))
 	TObjectPtr<UStaticMeshComponent> BaseComponent;
 	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Checkpoint", meta = (ToolTip = "Life component that tracks this character's health and death state."))
 	TObjectPtr<class UBoxComponent> BoxComponent;
 	
-	FVector GetRespawnLocation(int Id = 0);
+	FTransform GetRespawnTransform(int Id = 0);
 	
 	UFUNCTION()
 	void ReloadActors();

@@ -17,5 +17,6 @@ void ACameraPositionActor::BeginPlay()
 	Super::BeginPlay();
 	CameraPositionData.Location = GetActorLocation();
 	CameraPositionData.Rotation = GetActorRotation();
+	CameraPositionData.FOV = FMath::Clamp(CameraPositionData.FOV, 1.f, 180.f);
 }
 

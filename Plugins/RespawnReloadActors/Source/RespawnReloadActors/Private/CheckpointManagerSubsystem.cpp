@@ -33,17 +33,44 @@ void UCheckpointManagerSubsystem::RegisterCheckpointAsBase(ABaseCheckpoint* Chec
 	}
 }
 
+bool UCheckpointManagerSubsystem::RegisterLobbyCheckpoint(ABaseCheckpoint* Checkpoint)
+{
+	if (LobbyCheckpoint && LobbyCheckpoint->CheckpointStrength <= Checkpoint->CheckpointStrength)
+	{
+		GEngine->AddOnScreenDebugMessage(-1, 10.f, FColor::Blue, TEXT("This lobby checkpoint can't get registered"));
+		return false;
+	}
+	LobbyCheckpoint = Checkpoint;
+	OnRegisterCheckpoint.Broadcast(LobbyCheckpoint);
+	return true;
+}
+
 bool UCheckpointManagerSubsystem::AskToRespawnPlayer(AGameModeBase* CurrentGameMode, APlayerController* PlayerController, int PlayerId)
 {
 	if (CurrentCheckpoint != nullptr)
 	{
-		FVector RespawnLocation = CurrentCheckpoint->GetRespawnLocation(PlayerId);
-		PlayerStart->SetActorLocation(RespawnLocation);
+		FTransform RespawnLocation = CurrentCheckpoint->GetRespawnTransform(PlayerId);
+		PlayerStart->SetActorLocation(RespawnLocation.GetLocation());
+		PlayerStart->SetActorRotation(RespawnLocation.GetRotation());
 		CurrentGameMode->RestartPlayerAtTransform(PlayerController, PlayerStart->GetActorTransform());
-		GEngine->AddOnScreenDebugMessage(-1, 10.f, FColor::Purple, TEXT("Respawn Player / changed player start location"));
+		GEngine->AddOnScreenDebugMessage(-1, 10.f, FColor::Purple, TEXT("Respawn Player at checkpoint"));
 		return true;
 	}
 	return false;
+}
+
+bool UCheckpointManagerSubsystem::AskToRespawnPlayerLobby(AGameModeBase* CurrentGameMode, APlayerController* PlayerController, int PlayerId)
+{
+	if (LobbyCheckpoint != nullptr)
+	{
+		FTransform RespawnLocation = LobbyCheckpoint->GetRespawnTransform(PlayerId);
+		PlayerStart->SetActorLocation(RespawnLocation.GetLocation());
+		PlayerStart->SetActorRotation(RespawnLocation.GetRotation());
+		CurrentGameMode->RestartPlayerAtTransform(PlayerController, PlayerStart->GetActorTransform());
+		GEngine->AddOnScreenDebugMessage(-1, 10.f, FColor::Purple, TEXT("Respawn Player at lobby"));
+		return true;
+	}
+	return AskToRespawnPlayer(CurrentGameMode, PlayerController, PlayerId);
 }
 
 void UCheckpointManagerSubsystem::TryToFindPlayerStart()

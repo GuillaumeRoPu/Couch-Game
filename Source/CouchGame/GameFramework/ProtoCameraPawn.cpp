@@ -35,6 +35,7 @@ void AProtoCameraPawn::BeginPlay()
 	Super::BeginPlay();
 	
 	SavedSpringArmRotation = SpringArm->GetRelativeRotation();
+	SavedFOV = Camera->FieldOfView;
 	SpringArm->bEnableCameraLag = false;
 	
 	GameMode = Cast<AProtoGameMode>(GetWorld()->GetAuthGameMode());
@@ -344,6 +345,7 @@ void AProtoCameraPawn::UpdateArmLength(const FVector& ArmDirection, const FVecto
 void AProtoCameraPawn::StartTransition(ACameraPositionActor* CameraActor)
 {
 	TransitionStart = GetWorld()->GetTimeSeconds();
+	BaseFOV = Camera->FieldOfView;
 	BaseRotation = SpringArm->GetRelativeRotation();
 	BaseLocation = GetActorLocation();
 	CurrentCamPosActor = CameraActor;
@@ -371,18 +373,21 @@ void AProtoCameraPawn::ContinueTransition()
 		case ECameraTransitionType::Instantaneous:
 			SpringArm->bEnableCameraLag = false;
 			SpringArm->TargetArmLength = 0;
+			Camera->FieldOfView = data->FOV;
 			SpringArm->SetRelativeRotation(data->Rotation);
 			SetActorLocation(data->Location);
 			break;
 		case ECameraTransitionType::LinearInterpolation:
 			SpringArm->bEnableCameraLag = false;
 			SpringArm->TargetArmLength = 0;
+			Camera->FieldOfView = FMath::Lerp(BaseFOV, data->FOV, Clamp);
 			SpringArm->SetRelativeRotation(FMath::Lerp(BaseRotation, data->Rotation, Clamp));
 			SetActorLocation(FMath::Lerp(BaseLocation, data->Location, Clamp));
 			break;
 		case ECameraTransitionType::CurveInterpolation:
 			SpringArm->bEnableCameraLag = false;
 			SpringArm->TargetArmLength = 0;
+			Camera->FieldOfView = FMath::Lerp(BaseFOV, data->FOV, Evaluation);
 			SpringArm->SetRelativeRotation(FMath::Lerp(BaseRotation, data->Rotation, Evaluation));
 			SetActorLocation(FMath::Lerp(BaseLocation, data->Location, Evaluation));
 			break;
@@ -410,6 +415,7 @@ void AProtoCameraPawn::OnGameFlowStateChanged(ECouchGameFlowState OldState, ECou
 		CurrentCamPosActor = nullptr;
 		State = ECameraState::Gameplay;
 		SpringArm->SetRelativeRotation(SavedSpringArmRotation);
+		Camera->FieldOfView = SavedFOV;
 		SpringArm->bEnableCameraLag = true;
 		break;
 	case ECouchGameFlowState::FinalScreen:
