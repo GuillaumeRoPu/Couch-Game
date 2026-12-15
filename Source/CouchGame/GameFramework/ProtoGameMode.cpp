@@ -83,6 +83,16 @@ bool AProtoGameMode::AskToRespawnPlayer(AGameModeBase* CurrentGameMode, APlayerC
 	return false;
 }
 
+void AProtoGameMode::StartedRespawn_Implementation()
+{
+	
+}
+
+void AProtoGameMode::IsRespawning_Implementation()
+{
+	
+}
+
 void AProtoGameMode::BeginPlay()
 {
 	Super::BeginPlay();
@@ -208,8 +218,20 @@ void AProtoGameMode::FinishRestartPlayer(AController* NewPlayer, const FRotator&
 	}
 }
 
+void AProtoGameMode::StartRespawnPlayers()
+{
+	if (!GetWorldTimerManager().TimerExists(RespawnTimerHandle))
+	{
+		FTimerDelegate RespawnDelegate;
+		RespawnDelegate.BindUObject(this,&AProtoGameMode::RespawnPlayers);
+		GetWorldTimerManager().SetTimer(RespawnTimerHandle, RespawnDelegate,RespawnTransitionStartTime,false);
+		StartedRespawn();
+	}
+}
+
 void AProtoGameMode::RespawnPlayers()
 {
+	GetWorldTimerManager().ClearTimer(RespawnTimerHandle);
 	for (int i = 0; i < LobbySubsystem->GetJoinedPlayerCount(); i++)
 	{
 		GEngine->AddOnScreenDebugMessage(-1, 5.f, FColor::Black, TEXT("-------------------------"));
@@ -256,6 +278,7 @@ void AProtoGameMode::RespawnPlayers()
 	}
 	DeathTimerHandles.Empty();
 	CheckpointManagerSubsystem->AskToReloadLevel();
+	IsRespawning();
 }
 
 void AProtoGameMode::OnGameFlowStateChanged(ECouchGameFlowState OldState, ECouchGameFlowState NewState)
@@ -314,15 +337,15 @@ void AProtoGameMode::OnPlayerDied(ACharacter* Character, AController* DamageInst
 			{
 				if (RespawnDelay <= 0.0f)
 				{
-					RespawnPlayers();
+					StartRespawnPlayers();
 				}
 				else
 				{
-					FTimerHandle RespawnTimerHandle;
+					FTimerHandle TempRespawnTimerHandle;
 					FTimerDelegate RespawnDelegate;
-					RespawnDelegate.BindUObject(this,&AProtoGameMode::RespawnPlayers);
-					GetWorldTimerManager().SetTimer(RespawnTimerHandle, RespawnDelegate,RespawnDelay,false);
-					DeathTimerHandles.Add(RespawnTimerHandle);
+					RespawnDelegate.BindUObject(this,&AProtoGameMode::StartRespawnPlayers);
+					GetWorldTimerManager().SetTimer(TempRespawnTimerHandle, RespawnDelegate,RespawnDelay,false);
+					DeathTimerHandles.Add(TempRespawnTimerHandle);
 				}
 			}
 			if (IsValid(CouchCharacter))
