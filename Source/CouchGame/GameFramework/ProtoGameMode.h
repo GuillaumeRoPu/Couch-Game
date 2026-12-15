@@ -46,6 +46,12 @@ public:
 	   meta = (ClampMin = "0.0", EditCondition = "bRespawnOnDeath"))
 	float DeadPawnLifetime = 5.0f;
 	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Couch|Players")
+	float RespawnTransitionStartTime = 0.1f;
+	
+	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Couch|Players")
+	float RespawnTransitionEndTime = 0.1f;
+	
 	UPROPERTY(EditAnywhere, BlueprintReadWrite, Category = "Couch|EditorOnly")
 	bool bConnectOnEditor = false;
 	
@@ -63,6 +69,12 @@ public:
 	
 	bool AskToRespawnPlayer(AGameModeBase* CurrentGameMode, APlayerController* PlayerController, int PlayerId);
 	
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable, Category = "Couch")
+	void StartedRespawn();
+	
+	UFUNCTION(BlueprintNativeEvent, BlueprintCallable, Category = "Couch")
+	void IsRespawning();
+	
 protected:
 	virtual void BeginPlay() override;
 	
@@ -74,6 +86,8 @@ protected:
 	virtual void FinishRestartPlayer(AController* NewPlayer, const FRotator& StartRotation) override;
 	
 	//Dead pawn gets disconnected with player controller
+	void StartRespawnPlayers();
+	
 	void RespawnPlayers();
 	
 	bool bHUDAlreadySpawned = false;
@@ -96,6 +110,8 @@ private:
 	
 	UFUNCTION()
 	void OnGetPlayerStart(APlayerStart* PlayerStart);
+	
+	FTimerHandle RespawnTimerHandle;
 	
 	//UFUNCTION()
 	//void OnCouchPlayerJoined(int32 CouchPlayerIndex, ECouchInputScheme Scheme, FCouchInputSchemeMapping SchemeMapping, FKey TriggerKey, int32 DeviceId, UCouchPlayerAvatarData* Avatar);
